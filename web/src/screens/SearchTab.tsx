@@ -10,12 +10,11 @@ import { haptic } from '../tg';
 const QUICK_QUERIES = ['Фиттс', 'контраст', 'автолейаут', 'модал', 'WCAG', 'JTBD', 'токены', 'метрики'];
 
 const CAT_QUIPS = [
-  'Не знаешь, что искать? Вот случайный урок из стопки 🐾',
-  'Мур… а ты точно проверил контраст на кнопках?',
-  'Один урок на 2 минуты — и ты уже на шаг ближе к Senior.',
-  'Поймал в библиотеке кое-что полезное, загляни!',
-  'Говорят, кто читает про 44 pt, реже промахивается пальцем.',
-  'Кегль порылся на полках и притащил тебе вот это:',
+  'Мур! Порылся на полках и притащил тебе урок 🐾',
+  'Эй, я не спал, я проверял контраст закрытыми глазами…',
+  'Ладно-ладно, вот классный урок на пару минут:',
+  'Кто гладит Кегля — у того макеты принимают с первого раза ✨',
+  'Муррр… держи ещё один, свеженький с верхней полки:',
 ];
 
 function pickRandomLesson(read: Set<string>, excludeId?: string) {
@@ -38,20 +37,14 @@ export default function SearchTab({ profile, query, onQuery, onLesson }: Props) 
   const trimmed = query.trim();
   const hits = useMemo(() => (trimmed ? searchLessons(trimmed, lessons, trackById) : []), [trimmed]);
   const [lucky, setLucky] = useState(() => pickRandomLesson(read));
-  const [quipIdx, setQuipIdx] = useState(0);
-  const [mood, setMood] = useState<CatMood>('idle');
+  const [pets, setPets] = useState(0);
+  const awake = pets > 0;
+  const mood: CatMood = !awake ? 'sleep' : pets % 3 === 0 ? 'celebrate' : 'happy';
 
-  const reroll = () => {
+  const wakeOrPet = () => {
     haptic.tap();
+    setPets((n) => n + 1);
     setLucky((prev) => pickRandomLesson(read, prev.id));
-    setQuipIdx((i) => (i + 1) % CAT_QUIPS.length);
-    setMood('happy');
-  };
-
-  const petCat = () => {
-    haptic.tap();
-    setQuipIdx((i) => (i + 1) % CAT_QUIPS.length);
-    setMood((m) => (m === 'celebrate' ? 'happy' : 'celebrate'));
   };
 
   useEffect(() => {
@@ -132,30 +125,43 @@ export default function SearchTab({ profile, query, onQuery, onLesson }: Props) 
             ))}
           </div>
 
-          <div className="card search-lucky">
-            <div className="search-lucky__head">
-              <button type="button" className="search-lucky__cat" onClick={petCat} aria-label="Погладить Кегля">
-                <Cat mood={mood} size={64} />
-              </button>
-              <p className="search-lucky__bubble">{CAT_QUIPS[quipIdx]}</p>
-            </div>
-            <button type="button" className="search-lucky__lesson" onClick={() => onLesson(lucky.id, 'home')}>
-              <span className="search-lucky__emoji" aria-hidden>
-                {trackById.get(lucky.track)!.emoji}
-              </span>
-              <span className="search-lucky__body">
-                <span className="search-lucky__title">{lucky.title}</span>
-                <span className="hint">
-                  {trackById.get(lucky.track)!.title} · {readingMinutes(lucky)} мин
+          <div className={`search-nap ${awake ? 'is-awake' : ''}`}>
+            <button
+              type="button"
+              className="search-nap__cat"
+              onClick={wakeOrPet}
+              aria-label={awake ? 'Погладить Кегля и получить другой урок' : 'Разбудить Кегля'}
+            >
+              {!awake ? (
+                <span className="search-nap__zzz" aria-hidden>
+                  <span>z</span>
+                  <span>z</span>
+                  <span>Z</span>
                 </span>
-              </span>
-              <span className="chevron" aria-hidden>
-                ›
-              </span>
+              ) : (
+                <span key={pets} className="search-nap__sparks" aria-hidden>
+                  ✨
+                </span>
+              )}
+              <Cat mood={mood} size={96} />
             </button>
-            <button type="button" className="link search-lucky__reroll" onClick={reroll}>
-              🎲 Другой случайный урок
-            </button>
+
+            <p className="search-nap__caption hint">
+              {awake
+                ? CAT_QUIPS[(pets - 1) % CAT_QUIPS.length]
+                : `Кегль дремлет среди ${lessons.length} уроков · тапни, чтобы разбудить`}
+            </p>
+
+            {awake && (
+              <div className="search-nap__gift">
+                <button type="button" className="search-nap__pill" onClick={() => onLesson(lucky.id, 'home')}>
+                  <span aria-hidden>{trackById.get(lucky.track)!.emoji}</span>
+                  <span className="search-nap__pill-title">{lucky.title}</span>
+                  <span className="hint nowrap">{readingMinutes(lucky)} мин ›</span>
+                </button>
+                {pets >= 2 && <span className="search-nap__purr hint">мур ×{pets} 🐾</span>}
+              </div>
+            )}
           </div>
         </section>
       )}

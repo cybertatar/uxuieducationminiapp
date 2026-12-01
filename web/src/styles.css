@@ -4102,75 +4102,123 @@ textarea.suggest__input {
 }
 
 
-/* ---------- Случайный урок от Кегля в поиске ---------- */
+/* ---------- Спящий Кегль в пустом поиске ---------- */
 
-.search-lucky {
-  margin-top: 12px;
+.search-nap {
+  margin-top: 32px;
+  padding: 12px 8px 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.search-lucky__head {
-  display: flex;
   align-items: center;
-  gap: 12px;
+  text-align: center;
+  gap: 10px;
 }
 
-.search-lucky__cat {
-  flex: none;
-  transition: transform 0.15s ease;
+.search-nap__cat {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-.search-lucky__cat:active {
+.search-nap__cat:active {
   transform: scale(0.92);
 }
 
-.search-lucky__bubble {
-  font-size: 13.5px;
-  line-height: 1.35;
+.search-nap__zzz {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  line-height: 1;
+  font-weight: 700;
   color: var(--hint);
+  pointer-events: none;
 }
 
-.search-lucky__lesson {
+.search-nap__zzz span {
+  opacity: 0;
+  animation: nap-zzz 2.8s ease-in-out infinite;
+}
+
+.search-nap__zzz span:nth-child(1) { font-size: 11px; animation-delay: 0s; }
+.search-nap__zzz span:nth-child(2) { font-size: 13px; margin-left: 5px; animation-delay: 0.7s; }
+.search-nap__zzz span:nth-child(3) { font-size: 16px; margin-left: 11px; animation-delay: 1.4s; }
+
+@keyframes nap-zzz {
+  0% { opacity: 0; transform: translateY(4px) scale(0.85); }
+  35% { opacity: 0.75; }
+  80% { opacity: 0.4; }
+  100% { opacity: 0; transform: translateY(-10px) scale(1.05); }
+}
+
+.search-nap__sparks {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  font-size: 18px;
+  pointer-events: none;
+  animation: nap-pop 0.55s ease-out forwards;
+}
+
+@keyframes nap-pop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.5); }
+  45% { opacity: 1; transform: translateY(-4px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.9); }
+}
+
+.search-nap__caption {
+  max-width: 260px;
+  line-height: 1.4;
+}
+
+.search-nap__gift {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--bg);
-  text-align: left;
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.search-nap__pill {
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   transition: transform 0.12s ease;
 }
 
-.search-lucky__lesson:active {
-  transform: scale(0.98);
+.search-nap__pill:active {
+  transform: scale(0.97);
 }
 
-.search-lucky__emoji {
-  font-size: 20px;
-  line-height: 1;
-  flex: none;
+.search-nap__pill-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.search-lucky__body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.search-nap__purr {
+  font-size: 11.5px;
+  opacity: 0.75;
 }
 
-.search-lucky__title {
-  font-size: 14.5px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.search-lucky__reroll {
-  align-self: center;
-  font-size: 13.5px;
-  padding: 2px 6px;
+@media (prefers-reduced-motion: reduce) {
+  .search-nap__zzz span,
+  .search-nap__sparks {
+    animation: none;
+    opacity: 0.6;
+  }
 }
 
 
