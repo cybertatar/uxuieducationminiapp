@@ -270,18 +270,3 @@ export const writingArt: Record<string, Illustration> = {
   'uw-shame': ill(240, 170, 'Попап «Скидка 10% за подписку» с полем email, кнопкой «Подписаться» и ссылкой отказа «Нет, я не люблю экономить»', confirmshame(true)),
   'uw-neutral': ill(240, 170, 'Попап «Скидка 10% за подписку» с полем email, кнопкой «Подписаться» и ссылкой отказа «Не сейчас»', confirmshame(false)),
 };
-
-export const writingTrackArt: Record<string, Illustration> = {
-  'track-ux-writing': ill(
-    320,
-    112,
-    '',
-    card(20, 18, 132, 58, 12) +
-      `<path d="M44 76l-8 14 20-14" class="wf-card"/>` +
-      text(34, 42, 'Не удалось оплатить', { size: 10, weight: 700, cls: 'ink' }) +
-      lines(34, 52, [104, 80], 9) +
-      field(170, 22, 130, 26, { value: 'Анна' }) +
-      rect(204, 28, 1.6, 14, 'accent', 0) +
-      button(170, 60, 130, 30, 'Оплатить 2 490 ₽'),
-  ),
-};

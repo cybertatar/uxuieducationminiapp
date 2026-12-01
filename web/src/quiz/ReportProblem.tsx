@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { trackById, type Question } from '../../../content';
+import { trackById, type Question } from '../../../content/meta';
 import { REPORT_COMMENT_MAX, REPORT_REASONS, type ReportAnswer, type ReportContext, type ReportReason } from '../../../src/api-types';
 import { api, ApiError } from '../api';
 import { BackButton, MainButton } from '../buttons';

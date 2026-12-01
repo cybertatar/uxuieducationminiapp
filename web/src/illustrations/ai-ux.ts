@@ -197,21 +197,3 @@ export const aiUxArt: Record<string, Illustration> = {
       text(24, 118, 'Непонятно, видит ли ИИ договор', { size: 8, cls: 'danger' }),
   ),
 };
-
-export const aiUxTrackArt: Record<string, Illustration> = {
-  'track-ai-ux': ill(
-    320,
-    112,
-    '',
-    screen(18, 12, 148, 88, 12) +
-      icon('sparkle', 30, 24, 16, 'stroke-accent') +
-      lines(54, 26, [92, 74], 10, 5) +
-      rect(30, 56, 48, 16, 'block', 8) +
-      rect(84, 56, 58, 16, 'accent', 8) +
-      lines(30, 80, [110], 8, 4) +
-      card(184, 16, 118, 80, 12) +
-      icon('check', 196, 28, 14, 'stroke-success') +
-      lines(216, 32, [70], 8, 5) +
-      button(196, 58, 94, 24, 'Подтвердить'),
-  ),
-};

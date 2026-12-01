@@ -205,15 +205,3 @@ export const infoArchitectureArt: Record<string, Illustration> = {
       text(120, 120, 'Все разделы спрятаны в ☰', { size: 8.5, cls: 'danger', anchor: 'middle' }),
   ),
 };
-
-export const infoArchitectureTrackArt: Record<string, Illustration> = {
-  'track-info-architecture': ill(
-    320,
-    112,
-    '',
-    rect(120, 14, 80, 22, 'accent', 6) +
-      text(160, 28, 'Главная', { size: 9, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
-      path('M160 36V52M58 52H262M58 52V66M160 52V66M262 52V66', 'stroke-bold', 'fill="none"') +
-      [24, 126, 228].map((x) => rect(x, 66, 68, 28, 'block', 6) + lines(x + 10, 76, [48, 34], 8, 4)).join(''),
-  ),
-};

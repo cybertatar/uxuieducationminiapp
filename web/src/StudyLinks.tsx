@@ -1,5 +1,17 @@
-import { lessonForTopic, type Link, type TrackId } from '../../content';
+import { useEffect, useState } from 'react';
+import type { Lesson, Link, TrackId } from '../../content/meta';
 import { ExternalLink } from './ExternalLink';
+
+let lessonLookup: ((track: TrackId, topic: string) => Lesson | undefined) | null = null;
+let lookupPromise: Promise<(track: TrackId, topic: string) => Lesson | undefined> | null = null;
+
+function loadLessonLookup() {
+  lookupPromise ??= import('../../content/lessons').then((m) => {
+    lessonLookup = m.lessonForTopic;
+    return m.lessonForTopic;
+  });
+  return lookupPromise;
+}
 
 interface Props {
   track: TrackId;
@@ -10,7 +22,22 @@ interface Props {
 
 /** Куда идти разбираться с темой: урок учебника простым языком, если он есть, и статьи-первоисточники */
 export function StudyLinks({ track, topic, links, onLesson }: Props) {
-  const lesson = lessonForTopic(track, topic);
+  const [lesson, setLesson] = useState<Lesson | undefined>(() => lessonLookup?.(track, topic));
+
+  useEffect(() => {
+    if (lessonLookup) {
+      setLesson(lessonLookup(track, topic));
+      return;
+    }
+    let alive = true;
+    loadLessonLookup().then((fn) => {
+      if (alive) setLesson(fn(track, topic));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [track, topic]);
+
   return (
     <div className="study-links">
       {lesson && (

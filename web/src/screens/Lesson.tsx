@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { readingMinutes, trackById, type Lesson as LessonData, type LessonBlock } from '../../../content';
+import { lessonById, readingMinutes } from '../../../content/lessons';
+import { trackById, type LessonBlock, type TrackId } from '../../../content/meta';
 import { typo } from '../../../src/typography';
 import { BackButton, MainButton } from '../buttons';
 import { ExternalLink } from '../ExternalLink';
@@ -8,17 +9,18 @@ import { ShareButton } from '../share';
 import { Wireframe } from '../Wireframe';
 
 interface Props {
-  lesson: LessonData;
+  lessonId: string;
   read: boolean;
   starting: boolean;
-  onBack: () => void;
+  onBack: (track: TrackId) => void;
   /** Человек долистал до «Запомни главное» — урок прочитан */
   onRead: () => void;
   onPractice: () => void;
 }
 
 /** Урок «Учебника»: текст простым языком, главное в тезисах, первоисточники и вопросы на закрепление */
-export function Lesson({ lesson, read, starting, onBack, onRead, onPractice }: Props) {
+export function Lesson({ lessonId, read, starting, onBack, onRead, onPractice }: Props) {
+  const lesson = lessonById.get(lessonId)!;
   const takeaways = useRef<HTMLElement>(null);
   const track = trackById.get(lesson.track)!;
   const minutes = readingMinutes(lesson);
@@ -52,7 +54,7 @@ export function Lesson({ lesson, read, starting, onBack, onRead, onPractice }: P
 
   return (
     <main className="screen lesson" ref={root}>
-      <BackButton onClick={onBack} />
+      <BackButton onClick={() => onBack(lesson.track)} />
 
       {/* Шапка как у теста: сегменты — части урока и «Запомни главное», под ними тема и «Поделиться» */}
       <div className="lesson__sticky">

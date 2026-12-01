@@ -212,17 +212,3 @@ export const visualArt: Record<string, Illustration> = {
     CLICK_ZONES,
   ),
 };
-
-export const visualTrackArt: Record<string, Illustration> = {
-  'track-visual-design': ill(
-    320,
-    112,
-    '',
-    card(24, 14, 84, 84, 12) +
-      text(66, 72, 'Aa', { size: 36, weight: 700, cls: 'ink', anchor: 'middle' }) +
-      card(120, 14, 84, 84, 12) +
-      ['accent', 'success', 'warning-shape', 'danger'].map((c, i) => circle(144 + (i % 2) * 36, 38 + Math.floor(i / 2) * 36, 12, c)).join('') +
-      card(216, 14, 84, 84, 12) +
-      [0, 1, 2].map((i) => rect(228 + i * 22, 26, 16, 60, 'accent-soft', 3)).join(''),
-  ),
-};

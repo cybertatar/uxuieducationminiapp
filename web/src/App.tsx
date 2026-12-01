@@ -1,21 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
-import { lessonById, nextLesson, tracks, type SectionId, type TrackId } from '../../content';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { sections, tracks, type SectionId, type TrackId } from '../../content/meta';
 import type { CompleteResponse, Profile } from '../../src/api-types';
 import { api } from './api';
 import { Cat } from './Cat';
 import { ErrorBoundary } from './ErrorBoundary';
 import { OverscrollCat } from './OverscrollCat';
 import { WinterDecor } from './WinterDecor';
-import { Home, learnSections, type HomeTab, type SectionFilter } from './screens/Home';
-import { LearnTrack } from './screens/LearnTrack';
-import { Lesson } from './screens/Lesson';
-import { Quiz, type QuizResult } from './screens/Quiz';
-import { Result } from './screens/Result';
-import { Calendar } from './screens/Calendar';
-import { Settings } from './screens/Settings';
-import { Suggest } from './screens/Suggest';
-import { Support, SupportOffer } from './screens/Support';
+import { Home, type HomeTab, type SectionFilter } from './screens/Home';
+import type { QuizResult } from './screens/Quiz';
 import { tg } from './tg';
+
+const Quiz = lazy(() => import('./screens/Quiz').then((m) => ({ default: m.Quiz })));
+const Result = lazy(() => import('./screens/Result').then((m) => ({ default: m.Result })));
+const LearnTrack = lazy(() => import('./screens/LearnTrack').then((m) => ({ default: m.LearnTrack })));
+const Lesson = lazy(() => import('./screens/Lesson').then((m) => ({ default: m.Lesson })));
+const Calendar = lazy(() => import('./screens/Calendar').then((m) => ({ default: m.Calendar })));
+const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
+const Suggest = lazy(() => import('./screens/Suggest').then((m) => ({ default: m.Suggest })));
+const Support = lazy(() => import('./screens/Support').then((m) => ({ default: m.Support })));
+const SupportOffer = lazy(() => import('./screens/Support').then((m) => ({ default: m.SupportOffer })));
 
 export type SessionMode = { mode: 'track'; track: TrackId } | { mode: 'review' } | { mode: 'warmup' } | { mode: 'lesson'; lesson: string };
 
@@ -40,13 +43,14 @@ type Screen =
   /** back — куда вернуться: на главную или к итогам сессии, не потеряв их */
   | { name: 'suggest'; track?: TrackId; back: Screen };
 
-/**
- * Ссылка t.me/<бот>?startapp=<id урока> — из «Поделиться уроком»: сразу открываем этот урок.
- * Остальные метки (share_result, vc…) — только источник для статистики, их читает воркер.
- */
-function initialScreen(): Screen {
-  const param = tg?.initDataUnsafe?.start_param;
-  return param && lessonById.has(param) ? { name: 'lesson', id: param } : { name: 'home' };
+/** Скелет экрана на время подгрузки ленивого чанка */
+function ScreenFallback() {
+  return (
+    <main className="screen" aria-busy>
+      <div className="card skeleton" style={{ height: 120 }} />
+      <div className="card skeleton" style={{ height: 220, marginTop: 12 }} />
+    </main>
+  );
 }
 
 /** Последний открытый раздел тем и тему учебника помним на устройстве: кто учит Figma, не переключается каждый раз */
@@ -72,15 +76,24 @@ function savePref(key: string, value: string) {
 export function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState(false);
-  const [screen, setScreen] = useState<Screen>(initialScreen);
+  const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [starting, setStarting] = useState(false);
   // Предложение поддержать ждёт возвращения на главную: экран итогов им не перебиваем
   const [offerSupport, setOfferSupport] = useState<CompleteResponse['offerSupport']>(null);
   const [tab, setTab] = useState<HomeTab>('progress');
   const [section, setSection] = useState<SectionFilter>(() => loadPref<SectionFilter>(SECTION_KEY, 'all'));
   // Неизвестный раздел пейджер сам заменит первым
-  const [learnSection, setLearnSection] = useState<SectionId>(() => loadPref<SectionId>(LEARN_KEY, learnSections[0].id));
+  const [learnSection, setLearnSection] = useState<SectionId>(() => loadPref<SectionId>(LEARN_KEY, sections[0].id));
   const [learnQuery, setLearnQuery] = useState('');
+
+  // Ссылка t.me/<бот>?startapp=<id урока> — из «Поделиться уроком»: подгружаем список уроков и открываем нужный
+  useEffect(() => {
+    const param = tg?.initDataUnsafe?.start_param;
+    if (!param) return;
+    import('../../content/lessons').then(({ lessonById }) => {
+      if (lessonById.has(param)) setScreen({ name: 'lesson', id: param });
+    });
+  }, []);
 
   const refresh = useCallback(() => {
     api
@@ -156,16 +169,18 @@ export function App() {
   return (
     <ErrorBoundary onReset={goHome}>
       <WinterDecor />
-      {renderScreen()}
+      <Suspense fallback={<ScreenFallback />}>{renderScreen()}</Suspense>
       {offerSupport && screen.name === 'home' && profile && (
-        <SupportOffer
-          kind={offerSupport}
-          onSupport={() => {
-            setOfferSupport(null);
-            openSupport();
-          }}
-          onClose={() => setOfferSupport(null)}
-        />
+        <Suspense fallback={null}>
+          <SupportOffer
+            kind={offerSupport}
+            onSupport={() => {
+              setOfferSupport(null);
+              openSupport();
+            }}
+            onClose={() => setOfferSupport(null)}
+          />
+        </Suspense>
       )}
       <OverscrollCat />
     </ErrorBoundary>
@@ -184,20 +199,18 @@ export function App() {
             onFinish={(result) => setScreen({ name: 'result', session: screen.session, result })}
           />
         );
-      case 'lesson': {
-        const lesson = lessonById.get(screen.id)!;
+      case 'lesson':
         return (
           <Lesson
-            key={lesson.id}
-            lesson={lesson}
-            read={profile?.lessonsRead.includes(lesson.id) ?? false}
+            key={screen.id}
+            lessonId={screen.id}
+            read={profile?.lessonsRead.includes(screen.id) ?? false}
             starting={starting}
-            onBack={() => (screen.back === 'home' ? setScreen({ name: 'home' }) : openLearnTrack(lesson.track))}
-            onRead={() => markRead(lesson.id)}
-            onPractice={() => start({ mode: 'lesson', lesson: lesson.id })}
+            onBack={(track) => (screen.back === 'home' ? setScreen({ name: 'home' }) : openLearnTrack(track))}
+            onRead={() => markRead(screen.id)}
+            onPractice={() => start({ mode: 'lesson', lesson: screen.id })}
           />
         );
-      }
       case 'result': {
         const { session } = screen;
         const next = session.mode === 'warmup' ? warmupNext(screen.result) : undefined;
@@ -213,11 +226,9 @@ export function App() {
             onAgain={() => start(screen.session)}
             onLesson={openLesson}
             onSuggest={
-              session.mode === 'track'
-                ? () => openSuggest(screen, session.track)
-                : session.mode === 'lesson'
-                  ? () => openSuggest(screen, lessonById.get(session.lesson)!.track)
-                  : undefined
+              session.mode === 'track' || session.mode === 'lesson'
+                ? (track) => openSuggest(screen, track)
+                : undefined
             }
             canRepeat={session.mode === 'track'}
             starting={starting}
@@ -233,14 +244,12 @@ export function App() {
                     },
                   }
             }
-            lesson={
+            lessonActions={
               session.mode === 'lesson'
                 ? {
-                    next: nextLesson(session.lesson),
-                    track: lessonById.get(session.lesson)!.track,
                     onNext: openLesson,
                     onTrack: (track) => start({ mode: 'track', track }),
-                    onLessons: () => openLearnTrack(lessonById.get(session.lesson)!.track),
+                    onLessons: openLearnTrack,
                   }
                 : undefined
             }

@@ -165,23 +165,3 @@ export const handoffResponsiveArt: Record<string, Illustration> = {
       text(120, 108, 'Пропорции сломаны (stretched)', { size: 8, cls: 'danger', anchor: 'middle' }),
   ),
 };
-
-export const handoffResponsiveTrackArt: Record<string, Illustration> = {
-  'track-handoff-responsive': ill(
-    320,
-    112,
-    '',
-    // Десктоп
-    screen(18, 14, 152, 84, 10) +
-      rect(28, 26, 40, 60, 'block', 5) +
-      rect(74, 26, 40, 60, 'block', 5) +
-      rect(120, 26, 40, 60, 'accent', 5) +
-      // Стрелка перехода
-      path('M182 56H212M206 50l6 6-6 6', 'stroke-bold', 'fill="none"') +
-      // Мобильный
-      screen(224, 10, 74, 92, 12) +
-      rect(234, 22, 54, 20, 'block', 5) +
-      rect(234, 48, 54, 20, 'block', 5) +
-      rect(234, 74, 54, 18, 'accent', 5),
-  ),
-};

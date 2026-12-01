@@ -131,20 +131,3 @@ export const prototypingArt: Record<string, Illustration> = {
     actionsOrder(),
   ),
 };
-
-export const prototypingTrackArt: Record<string, Illustration> = {
-  'track-figma-prototyping': ill(
-    320,
-    112,
-    '',
-    screen(28, 12, 64, 92, 10) +
-      rect(38, 74, 44, 14, 'accent', 4) +
-      screen(226, 12, 64, 92, 10) +
-      lines(236, 28, [44, 36, 40], 10, 5) +
-      path('M82 81C150 81 150 40 222 40', 'stroke-accent-bold', 'fill="none"') +
-      circle(82, 81, 4, 'accent') +
-      path('M216 35l7 5-7 5', 'stroke-accent-bold', 'fill="none"') +
-      rect(124, 52, 72, 20, 'tonal', 10) +
-      text(160, 66, 'On tap', { size: 9, weight: 600, cls: 'ink', anchor: 'middle' }),
-  ),
-};

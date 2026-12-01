@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { lessons, readingMinutes, trackById, type TrackId } from '../../../content';
+import { lessons, readingMinutes } from '../../../content/lessons';
+import { trackById, type TrackId } from '../../../content/meta';
 import type { Profile } from '../../../src/api-types';
 import { BackButton } from '../buttons';
 import { plural } from '../format';

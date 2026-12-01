@@ -296,19 +296,3 @@ export const uiPatternsArt: Record<string, Illustration> = {
       button(24, 120, 192, 18, 'Скачать'),
   ),
 };
-
-export const uiPatternsTrackArt: Record<string, Illustration> = {
-  'track-ui-patterns': ill(
-    320,
-    112,
-    '',
-    screen(18, 12, 132, 88, 12) +
-      field(30, 28, 108, 20, { value: 'Поиск…' }) +
-      rect(30, 56, 46, 16, 'accent', 8) +
-      rect(82, 56, 56, 16, 'block', 8) +
-      lines(30, 80, [96], 8, 5) +
-      card(168, 14, 134, 84, 12) +
-      lines(182, 28, [88, 106], 11, 5) +
-      button(182, 62, 106, 24, 'Отправить'),
-  ),
-};

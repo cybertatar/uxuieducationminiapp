@@ -1,25 +1,25 @@
-import { aiUxArt, aiUxTrackArt } from './ai-ux';
-import { darkPatternsArt, darkPatternsTrackArt } from './dark-patterns';
+import { aiUxArt } from './ai-ux';
+import { trackCovers } from './covers';
+import { darkPatternsArt } from './dark-patterns';
 import { expansionArt } from './expansion';
 import { expansion2Art } from './expansion2';
-import { figmaArt, figmaTrackArt } from './figma';
-import { handoffResponsiveArt, handoffResponsiveTrackArt } from './handoff-responsive';
+import { figmaArt } from './figma';
+import { handoffResponsiveArt } from './handoff-responsive';
 import { heuristicsArt } from './heuristics';
-import { infoArchitectureArt, infoArchitectureTrackArt } from './info-architecture';
+import { infoArchitectureArt } from './info-architecture';
 import type { Illustration } from './kit';
 import { lawsArt } from './laws';
-import { motionUxArt, motionUxTrackArt } from './motion-ux';
-import { platformsArt, platformTrackArt } from './platforms';
-import { productMetricsArt, productMetricsTrackArt } from './product-metrics';
-import { prototypingArt, prototypingTrackArt } from './prototyping';
-import { researchArt, researchTrackArt } from './research';
-import { systemsArt, systemsTrackArt } from './systems';
-import { trackArt } from './tracks';
-import { uiPatternsArt, uiPatternsTrackArt } from './ui-patterns';
-import { uxResearchArt, uxResearchTrackArt } from './ux-research';
-import { visualArt, visualTrackArt } from './visual';
-import { wcagArt, wcagTrackArt } from './wcag';
-import { writingArt, writingTrackArt } from './writing';
+import { motionUxArt } from './motion-ux';
+import { platformsArt } from './platforms';
+import { productMetricsArt } from './product-metrics';
+import { prototypingArt } from './prototyping';
+import { researchArt } from './research';
+import { systemsArt } from './systems';
+import { uiPatternsArt } from './ui-patterns';
+import { uxResearchArt } from './ux-research';
+import { visualArt } from './visual';
+import { wcagArt } from './wcag';
+import { writingArt } from './writing';
 
 export { toSvg, type Illustration } from './kit';
 
@@ -44,21 +44,5 @@ export const illustrations: Record<string, Illustration> = {
   ...handoffResponsiveArt,
   ...expansionArt,
   ...expansion2Art,
-  ...trackArt,
-  ...platformTrackArt,
-  ...wcagTrackArt,
-  ...systemsTrackArt,
-  ...writingTrackArt,
-  ...researchTrackArt,
-  ...figmaTrackArt,
-  ...visualTrackArt,
-  ...prototypingTrackArt,
-  ...darkPatternsTrackArt,
-  ...uiPatternsTrackArt,
-  ...aiUxTrackArt,
-  ...infoArchitectureTrackArt,
-  ...motionUxTrackArt,
-  ...uxResearchTrackArt,
-  ...productMetricsTrackArt,
-  ...handoffResponsiveTrackArt,
+  ...trackCovers,
 };

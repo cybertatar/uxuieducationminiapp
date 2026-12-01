@@ -232,20 +232,3 @@ export const systemsArt: Record<string, Illustration> = {
   'ds-curve-accel': ill(240, 124, 'Кривая: медленно стартует и резко ускоряется к концу', curve([0.5, 0, 1, 1], 'значение')),
   'ds-inventory': ill(320, 170, 'Доска инвентаризации: девять синих кнопок с разными скруглениями, размерами, регистром и подписями «Купить», «В корзину», «Заказать»', inventoryBoard()),
 };
-
-export const systemsTrackArt: Record<string, Illustration> = {
-  'track-design-systems': ill(
-    320,
-    112,
-    '',
-    circle(40, 56, 14, 'accent') +
-      path('M64 56h16M76 52l4 4-4 4', 'stroke-bold', 'fill="none"') +
-      searchForm(92, 44, 86, false) +
-      path('M188 56h16M200 52l4 4-4 4', 'stroke-bold', 'fill="none"') +
-      card(214, 18, 92, 76, 10) +
-      circle(228, 32, 6, 'accent') +
-      [240, 262].map((x) => rect(x, 30, 16, 5, 'block', 2.5)).join('') +
-      lines(224, 48, [70, 52], 9) +
-      button(224, 68, 72, 18, ''),
-  ),
-};

@@ -152,23 +152,3 @@ export const uxResearchArt: Record<string, Illustration> = {
     },
   ),
 };
-
-export const uxResearchTrackArt: Record<string, Illustration> = {
-  'track-ux-research': ill(
-    320,
-    112,
-    '',
-    // Диалоговые пузыри интервью слева
-    rect(18, 16, 112, 32, 'accent', 10) +
-      lines(30, 27, [76, 54], 8, 4) +
-      rect(34, 58, 112, 32, 'block', 10) +
-      lines(46, 69, [82, 58], 8, 4) +
-      // Кривая CJM справа
-      card(164, 14, 138, 84, 10) +
-      path('M180 62 L212 42 L248 74 L286 38', 'stroke-accent', 'fill="none" stroke-width="2.5"') +
-      circle(180, 62, 4, 'accent') +
-      circle(212, 42, 4, 'success') +
-      circle(248, 74, 4.5, 'danger') +
-      circle(286, 38, 4, 'success'),
-  ),
-};

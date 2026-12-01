@@ -293,18 +293,3 @@ export const wcagArt: Record<string, Illustration> = {
   'w-map-buttons': ill(240, 150, 'Карта с кнопками «плюс» и «минус» для масштаба', mapZoom(true)),
   'w-map-pinch': ill(240, 150, 'Карта без кнопок масштаба, только подсказка «Сведите два пальца для масштаба»', mapZoom(false)),
 };
-
-export const wcagTrackArt: Record<string, Illustration> = {
-  'track-wcag': ill(
-    320,
-    112,
-    '',
-    `<rect x="24" y="22" width="72" height="72" rx="14" fill="#17171c"/><text x="60" y="68" font-size="30" font-weight="800" text-anchor="middle" fill="#ffffff">Aa</text>` +
-      text(60, 108, '17.9 : 1', { size: 9, anchor: 'middle' }) +
-      rect(122, 40, 84, 36, 'focus-ring', 14) +
-      button(127, 45, 74, 26, 'Tab ⇥', 'primary', 10) +
-      circle(260, 58, 30, 'card') +
-      path('M236 58c8-12 40-12 48 0-8 12-40 12-48 0z', 'stroke-bold', 'fill="none"') +
-      circle(260, 58, 6, 'ink-shape'),
-  ),
-};

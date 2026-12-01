@@ -6,7 +6,7 @@
 // поэтому у гайда свой фирменный фон — он одинаково смотрится и в светлом, и в тёмном чате.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { trackById } from '../../../content';
+import { trackById } from '../../../content/meta';
 import type { Profile } from '../../../src/api-types';
 import { Cat, type CatMood } from '../Cat';
 import { Home } from '../screens/Home';

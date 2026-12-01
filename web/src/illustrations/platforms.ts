@@ -599,33 +599,3 @@ export const platformsArt: Record<string, Illustration> = {
   'm-badge-plus': ill(240, 80, 'Пункт навигации «Уведомления» с бейджем «999+»', mdBadge('999+')),
   'm-badge-long': ill(240, 80, 'Пункт навигации «Уведомления» с бейджем «1 248»', mdBadge('1 248')),
 };
-
-export const platformTrackArt: Record<string, Illustration> = {
-  'track-hig': ill(
-    320,
-    112,
-    '',
-    screen(118, 6, 84, 104, 16) +
-      rect(146, 12, 28, 8, 'ink-shape', 4) +
-      lines(128, 30, [50, 64, 40], 10, 5) +
-      rect(128, 78, 64, 22, 'glass', 11) +
-      [0, 1, 2].map((i) => circle(141 + i * 19, 89, 3.5, i === 0 ? 'accent' : 'ink-shape')).join('') +
-      iosSwitch(36, 46) +
-      text(54, 86, 'SF', { size: 20, weight: 800, cls: 'ink', anchor: 'middle' }) +
-      rect(236, 38, 60, 36, 'card', 10) +
-      text(266, 61, 'Cancel', { size: 9, cls: 'accent', anchor: 'middle' }),
-  ),
-  'track-material': ill(
-    320,
-    112,
-    '',
-    fab(40, 36, 44) +
-      rect(116, 30, 90, 56, 'tonal', 28) +
-      circle(161, 58, 14, 'accent') +
-      rect(230, 24, 30, 30, 'accent', 4) +
-      rect(268, 24, 30, 30, 'accent-soft', 15) +
-      rect(230, 62, 30, 30, 'tonal', 10) +
-      path('M268 92l15-30 15 30z', 'warning-shape') +
-      text(161, 104, 'Material 3', { size: 9, anchor: 'middle' }),
-  ),
-};

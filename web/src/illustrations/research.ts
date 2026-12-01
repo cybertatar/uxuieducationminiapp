@@ -290,21 +290,3 @@ export const researchArt: Record<string, Illustration> = {
     reportPrio(),
   ),
 };
-
-export const researchTrackArt: Record<string, Illustration> = {
-  'track-usability-testing': ill(
-    320,
-    112,
-    '',
-    screen(24, 10, 64, 96, 10) +
-      lines(34, 26, [44, 30]) +
-      rect(34, 70, 44, 14, 'accent', 4) +
-      finger(60, 78, 1.1) +
-      card(104, 22, 76, 30, 12) +
-      `<path d="M116 52l-6 10 14-10" class="wf-card"/>` +
-      text(142, 41, 'Хм, где…', { size: 10, cls: 'ink', anchor: 'middle' }) +
-      card(204, 14, 96, 86, 8) +
-      [0, 1, 2].map((i) => icon(i < 2 ? 'check' : 'close', 212, 24 + i * 22, 14, i < 2 ? 'stroke-success' : 'stroke-danger') + rect(232, 29 + i * 22, [52, 40, 46][i], 5, 'block', 2.5)).join('') +
-      text(252, 94, '5 из 5', { size: 9, anchor: 'middle' }),
-  ),
-};

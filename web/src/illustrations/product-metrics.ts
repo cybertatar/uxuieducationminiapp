@@ -118,23 +118,3 @@ export const productMetricsArt: Record<string, Illustration> = {
     guard: [32, 96, 256, 64],
   }),
 };
-
-export const productMetricsTrackArt: Record<string, Illustration> = {
-  'track-product-metrics': ill(
-    320,
-    112,
-    '',
-    // Воронка слева
-    rect(22, 18, 112, 16, 'accent', 4) +
-      rect(34, 40, 88, 16, 'accent', 4) +
-      rect(48, 62, 60, 16, 'success', 4) +
-      rect(60, 84, 36, 14, 'success', 4) +
-      // A/B карточки справа
-      card(164, 16, 62, 80, 8) +
-      text(195, 44, 'A', { size: 16, weight: 700, cls: 'ink', anchor: 'middle' }) +
-      text(195, 72, '12%', { size: 10, cls: 'muted', anchor: 'middle' }) +
-      card(236, 16, 62, 80, 8) +
-      text(267, 44, 'B', { size: 16, weight: 700, cls: 'accent', anchor: 'middle' }) +
-      text(267, 72, '16% ↑', { size: 10, weight: 700, cls: 'success', anchor: 'middle' }),
-  ),
-};

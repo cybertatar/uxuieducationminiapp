@@ -316,20 +316,3 @@ export const darkPatternsArt: Record<string, Illustration> = {
     },
   ),
 };
-
-export const darkPatternsTrackArt: Record<string, Illustration> = {
-  'track-dark-patterns': ill(
-    320,
-    112,
-    '',
-    screen(18, 12, 134, 88, 12) +
-      button(30, 28, 110, 26, 'ПРИНЯТЬ') +
-      text(85, 74, 'нет, я глупый', { size: 8, cls: 'muted', anchor: 'middle' }) +
-      // Противовес: предупреждение и честный выбор
-      circle(188, 56, 20, 'danger') +
-      text(188, 62, '!', { size: 20, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
-      card(224, 18, 78, 76, 10) +
-      button(234, 30, 58, 22, 'Да', 'secondary', 6) +
-      button(234, 58, 58, 22, 'Нет', 'secondary', 6),
-  ),
-};

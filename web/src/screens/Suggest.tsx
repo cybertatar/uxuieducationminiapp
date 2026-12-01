@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { sections, trackById, type TrackId } from '../../../content';
+import { sections, trackById, type TrackId } from '../../../content/meta';
 import { SUGGEST_LIMITS, type SuggestRequest } from '../../../src/api-types';
 import { normalizeSource } from '../../../src/suggestions';
 import { api, ApiError } from '../api';

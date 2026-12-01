@@ -163,19 +163,3 @@ export const motionUxArt: Record<string, Illustration> = {
       text(120, 130, 'Долго трясётся и отвлекает', { size: 8, cls: 'muted', anchor: 'middle' }),
   ),
 };
-
-export const motionUxTrackArt: Record<string, Illustration> = {
-  'track-motion-ux': ill(
-    320,
-    112,
-    '',
-    // График ease-out слева
-    path('M28 88V24M28 88H136', 'stroke', 'fill="none"') +
-      path('M28 88 C34 30, 72 28, 132 28', 'stroke-accent', 'fill="none" stroke-width="2.5"') +
-      circle(132, 28, 4.5, 'accent') +
-      // Раскадровка движения справа
-      rect(176, 36, 36, 44, 'block', 8) +
-      rect(218, 28, 40, 52, 'card', 8) +
-      rect(264, 20, 40, 60, 'accent', 8),
-  ),
-};

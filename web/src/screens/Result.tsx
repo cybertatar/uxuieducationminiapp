@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { lessonById, trackById, tracks, type Lesson, type TrackId } from '../../../content';
+import { lessonById, nextLesson } from '../../../content/lessons';
+import { trackById, tracks, type TrackId } from '../../../content/meta';
 import type { CompleteResponse, Profile, SessionRequest } from '../../../src/api-types';
 import { api } from '../api';
 import { BackButton, MainButton } from '../buttons';
@@ -29,16 +30,14 @@ interface Props {
   /** Открыть урок учебника по теме ошибки */
   onLesson: (id: string) => void;
   /** «Предложить вопрос» по только что пройденной теме; нет — после разминки и повторения, где темы вперемешку */
-  onSuggest?: () => void;
+  onSuggest?: (track: TrackId) => void;
   /** Итог разминки: вместо «Ещё 10 вопросов» зовём в тему, где больше всего ошибок, или к выбору темы */
   warmup?: { track: TrackId | null; onTrack: (track: TrackId) => void; onTracks: () => void };
   /** Закрепление после урока: дальше — следующий урок, а после последнего — вопросы по всей теме */
-  lesson?: {
-    next: Lesson | null;
-    track: TrackId;
+  lessonActions?: {
     onNext: (id: string) => void;
     onTrack: (track: TrackId) => void;
-    onLessons: () => void;
+    onLessons: (track: TrackId) => void;
   };
 }
 
@@ -70,11 +69,23 @@ function useCountUp(to: number, from: number, enabled: boolean) {
   return value;
 }
 
-export function Result({ result, session, profile, onProfile, onOfferSupport, onSettings, canRepeat, starting, onHome, onAgain, onLesson, onSuggest, warmup, lesson }: Props) {
+export function Result({ result, session, profile, onProfile, onOfferSupport, onSettings, canRepeat, starting, onHome, onAgain, onLesson, onSuggest, warmup, lessonActions }: Props) {
   const [streak, setStreak] = useState<CompleteResponse | null>(null);
   const ratio = result.correct / result.total;
   const { mood, text } = headline(ratio);
   const shownStreak = useCountUp(streak?.current ?? 0, Math.max(0, (streak?.current ?? 1) - 1), !!streak?.extended);
+  const lessonTrack = session.mode === 'lesson' ? lessonById.get(session.lesson)!.track : null;
+  const lesson =
+    session.mode === 'lesson' && lessonActions && lessonTrack
+      ? {
+          next: nextLesson(session.lesson),
+          track: lessonTrack,
+          onNext: lessonActions.onNext,
+          onTrack: lessonActions.onTrack,
+          onLessons: () => lessonActions.onLessons(lessonTrack),
+        }
+      : undefined;
+  const suggestTrack = session.mode === 'track' ? session.track : lessonTrack;
 
   useEffect(() => {
     api
@@ -176,7 +187,7 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
         </>
       )}
 
-      {onSuggest && <SuggestCard onClick={onSuggest} />}
+      {onSuggest && suggestTrack && <SuggestCard onClick={() => onSuggest(suggestTrack)} />}
 
       {lesson ? (
         lesson.next ? (
