@@ -117,6 +117,23 @@ describe('поиск по учебнику', () => {
     expect(multi.length).toBeGreaterThan(0);
     expect(multi.length).toBeLessThanOrEqual(single.length);
   });
+
+  it('понимает RU↔EN синонимы и сбитую раскладку (фигма ↔ figma, fitts ↔ фиттс, ашпьф)', () => {
+    const figmaEn = searchLessons('figma', lessons, trackById);
+    const figmaRu = searchLessons('фигма', lessons, trackById);
+    const figmaLayout = searchLessons('ашпьф', lessons, trackById);
+    expect(figmaEn.length).toBeGreaterThan(0);
+    expect(figmaRu.length).toBeGreaterThan(0);
+    expect(figmaLayout.length).toBeGreaterThan(0);
+    expect(figmaRu.map((h) => h.lesson.id)).toEqual(figmaEn.map((h) => h.lesson.id));
+
+    const fittsEn = searchLessons('fitts', lessons, trackById);
+    expect(fittsEn.length).toBeGreaterThan(0);
+    expect(fittsEn[0].lesson.title.toLowerCase()).toContain('фиттс');
+
+    expect(searchLessons('wireframe', lessons, trackById).length).toBeGreaterThan(0);
+    expect(searchLessons('вайрфрейм', lessons, trackById).length).toBeGreaterThan(0);
+  });
 });
 
 describe('review', () => {
