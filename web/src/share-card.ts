@@ -123,7 +123,7 @@ function drawResult(ctx: CanvasRenderingContext2D, d: Extract<ShareCardData, { k
 }
 
 function drawDiagnostic(ctx: CanvasRenderingContext2D, d: Extract<ShareCardData, { kind: 'diagnostic' }>) {
-  let y = tag(ctx, 'Диагностика UX/UI', 72);
+  let y = tag(ctx, 'Карта навыков UX/UI', 72);
   ctx.fillStyle = C.text;
   ctx.font = font(800, 124);
   y += 136;

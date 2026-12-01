@@ -1,9 +1,11 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { sections, trackById, type SectionId, type TrackId } from '../../../content/meta';
 import type { Profile } from '../../../src/api-types';
+import { ROADMAP_STAGES } from '../../../src/roadmap';
 import { accuracy, trackHighlights } from '../../../src/stats';
 
 const LearnTab = lazy(() => import('./LearnTab'));
+const SearchTab = lazy(() => import('./SearchTab'));
 import type { SessionMode } from '../App';
 import { Cat, CAT_NAME, type CatMood } from '../Cat';
 import { days, plural, questionsWord, shortDate, WEEKDAYS } from '../format';
@@ -16,7 +18,7 @@ import { APP_VERSION } from '../version';
 import { SupportTree } from '../WinterDecor';
 import { Wireframe } from '../Wireframe';
 
-export type HomeTab = 'progress' | 'tracks' | 'learn';
+export type HomeTab = 'progress' | 'tracks' | 'learn' | 'search';
 
 /** Фильтр на вкладке «Темы»: все разделы сразу или один */
 export type SectionFilter = 'all' | SectionId;
@@ -55,9 +57,13 @@ export function Home({ profile, starting, tab, onTab, section, onSection, onStar
         <ProgressTab profile={profile} starting={starting} onStart={onStart} onSettings={onSettings} onCalendar={onCalendar} onTab={onTab} onLesson={onLesson} onSupport={onSupport} />
       ) : tab === 'tracks' ? (
         <TracksTab profile={profile} starting={starting} onStart={onStart} section={section} onSection={onSection} onSuggest={onSuggest} />
+      ) : tab === 'learn' ? (
+        <Suspense fallback={<HomeSkeleton />}>
+          <LearnTab profile={profile} learnSection={learnSection} onLearnSection={onLearnSection} onLearnTrack={onLearnTrack} onLesson={onLesson} />
+        </Suspense>
       ) : (
         <Suspense fallback={<HomeSkeleton />}>
-          <LearnTab profile={profile} learnSection={learnSection} onLearnSection={onLearnSection} learnQuery={learnQuery} onLearnQuery={onLearnQuery} onLearnTrack={onLearnTrack} onLesson={onLesson} />
+          <SearchTab profile={profile} query={learnQuery} onQuery={onLearnQuery} onLesson={onLesson} />
         </Suspense>
       )}
       <TabBar tab={tab} onTab={onTab} />
@@ -69,8 +75,10 @@ type TabProps = Pick<Props, 'starting' | 'onStart'> & { profile: Profile };
 
 function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab, onLesson, onSupport }: TabProps & Pick<Props, 'onSettings' | 'onCalendar' | 'onTab' | 'onLesson' | 'onSupport'>) {
   const { streak } = profile;
-  // Новичок ещё не прошёл ни одной сессии — сразу предлагаем начать, а не искать тесты на соседней вкладке
-  const firstRun = streak.activeDays === 0;
+  // Новичок ещё не прошёл ни одной сессии и не открывал уроки
+  const firstRun = streak.activeDays === 0 && profile.lessonsRead.length === 0;
+  // Карточку поэтапного маршрута показываем только тем, кто уже пошёл по учебнику
+  const learningPath = profile.lessonsRead.length > 0;
   const answered = profile.tracks.some((t) => t.attempts > 0);
   const [mood, phrase] = catLine(profile);
 
@@ -82,10 +90,34 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
         <p className="hello__bubble">{phrase}</p>
       </section>
 
-      {firstRun && <FirstRun starting={starting} onStart={onStart} onTab={onTab} />}
+      {firstRun && (
+        <RoadmapCard
+          profile={profile}
+          firstRun
+          starting={starting}
+          onDiagnostic={() => onStart({ mode: 'diagnostic' })}
+          onOpen={() => {
+            onTab('learn');
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      )}
 
-      {/* Новичку хватает разминки: «Продолжить» появится после первой засчитанной сессии */}
-      {!firstRun && profile.lastTrack && <Continue profile={profile} track={profile.lastTrack} starting={starting} onStart={onStart} />}
+      {!firstRun && learningPath && (
+        <RoadmapCard
+          profile={profile}
+          firstRun={false}
+          starting={starting}
+          onDiagnostic={() => onStart({ mode: 'diagnostic' })}
+          onOpen={() => {
+            onTab('learn');
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      )}
+
+      {/* Тем, кто просто решает тесты без учебника, сразу даём «Продолжить» над стриком */}
+      {!firstRun && !learningPath && profile.lastTrack && <Continue profile={profile} track={profile.lastTrack} starting={starting} onStart={onStart} />}
 
       {/* Вся карточка стрика ведёт в календарь занятий: поверх неё растянута прозрачная кнопка */}
       <section className="streak card">
@@ -145,18 +177,22 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
         </button>
       )}
 
-      <button className="card review diagnostic-cta" disabled={starting} onClick={() => onStart({ mode: 'diagnostic' })}>
-        <span className="review__icon diagnostic-cta__icon" aria-hidden>
-          🧭
-        </span>
-        <span className="review__body">
-          <span className="review__title">Диагностика уровня</span>
-          <span className="hint">18 вопросов по 6 направлениям · радар навыков и карточка</span>
-        </span>
-        <span className="chevron" aria-hidden>
-          ›
-        </span>
-      </button>
+      {!firstRun && learningPath && profile.lastTrack && <Continue profile={profile} track={profile.lastTrack} starting={starting} onStart={onStart} />}
+
+      {!firstRun && (
+        <button className="card review diagnostic-cta" disabled={starting} onClick={() => onStart({ mode: 'diagnostic' })}>
+          <span className="review__icon diagnostic-cta__icon" aria-hidden>
+            🧭
+          </span>
+          <span className="review__body">
+            <span className="review__title">Проверить уровень</span>
+            <span className="hint">18 коротких вопросов · карта навыков и сильные стороны</span>
+          </span>
+          <span className="chevron" aria-hidden>
+            ›
+          </span>
+        </button>
+      )}
 
       {answered && (
         <>
@@ -235,34 +271,101 @@ function Continue({ profile, track, starting, onStart }: TabProps & { track: Tra
   );
 }
 
-/** С чего начать: разминка по всем разделам и короткий путь к выбору темы */
-const WARMUP_ART = ['track-heuristics', 'track-hig', 'track-figma-components'];
+/** Единая карточка 5-этапного маршрута на главной: у новичка сразу содержит главный CTA диагностики, у вернувшегося — компактный статус этапа */
+function RoadmapCard({
+  profile,
+  firstRun,
+  starting,
+  onDiagnostic,
+  onOpen,
+}: {
+  profile: Profile;
+  firstRun: boolean;
+  starting: boolean;
+  onDiagnostic: () => void;
+  onOpen: () => void;
+}) {
+  const byTrack = new Map(profile.tracks.map((t) => [t.id, t]));
+  const stages = ROADMAP_STAGES.map((stage) => {
+    const total = stage.tracks.reduce((sum, id) => sum + (byTrack.get(id)?.total ?? 0), 0);
+    const mastered = stage.tracks.reduce((sum, id) => sum + (byTrack.get(id)?.mastered ?? 0), 0);
+    return { stage, total, mastered, done: total > 0 && mastered === total };
+  });
+  const activeIdx = Math.max(
+    0,
+    stages.findIndex((s) => !s.done),
+  );
+  const current = stages[activeIdx] ?? stages[stages.length - 1];
+  const nextTrackId =
+    current.stage.tracks.find((id) => {
+      const t = byTrack.get(id);
+      return t && t.mastered < t.total;
+    }) ?? current.stage.tracks[0];
+  const nextTrack = trackById.get(nextTrackId)!;
+  const pct = current.total > 0 ? Math.round((current.mastered / current.total) * 100) : 0;
 
-function FirstRun({ starting, onStart, onTab }: Pick<Props, 'starting' | 'onStart' | 'onTab'>) {
+  const rail = (
+    <ol className="home-roadmap__rail" aria-label={`Этап ${current.stage.code} из ${stages.length}`}>
+      {stages.map((s, i) => {
+        const state = s.done ? 'is-done' : i === activeIdx ? 'is-current' : '';
+        return (
+          <li key={s.stage.id} className={`home-roadmap__step ${state}`}>
+            <span className="home-roadmap__dot">{s.done ? '✓' : s.stage.code}</span>
+            {i < stages.length - 1 && <span className={`home-roadmap__line ${s.done ? 'is-done' : ''}`} aria-hidden />}
+          </li>
+        );
+      })}
+    </ol>
+  );
+
+  if (firstRun) {
+    return (
+      <section className="card home-roadmap">
+        <div className="home-roadmap__top">
+          <span className="home-roadmap__label">Путь дизайнера · 5 этапов</span>
+          <button type="button" className="link home-roadmap__more" onClick={onOpen}>
+            Маршрут ›
+          </button>
+        </div>
+        {rail}
+        <div className="home-roadmap__body">
+          <div className="home-roadmap__title">
+            Этап {current.stage.code} · {current.stage.title}
+          </div>
+          <div className="hint">18 коротких вопросов — покажу сильные стороны и соберу карту навыков.</div>
+        </div>
+        <button className="button button--primary home-roadmap__cta" disabled={starting} onClick={onDiagnostic}>
+          Узнать свой уровень
+        </button>
+      </section>
+    );
+  }
+
   return (
-    <section className="card first-run">
-      <span className="first-run__art" aria-hidden>
-        {WARMUP_ART.map((name) => (
-          <span key={name} className="track__art">
-            <Wireframe name={name} />
+    <button className="card home-roadmap" onClick={onOpen}>
+      <div className="home-roadmap__top">
+        <span className="home-roadmap__label">Твой маршрут · 5 этапов</span>
+        <span className="home-roadmap__more" aria-hidden>
+          Учебник ›
+        </span>
+      </div>
+      {rail}
+      <div className="home-roadmap__body">
+        <div className="home-roadmap__title">
+          Этап {current.stage.code} · {current.stage.title}
+        </div>
+        <div className="hint">
+          {current.mastered > 0
+            ? `Дальше: ${nextTrack.emoji} ${nextTrack.title} · ${pct}% этапа`
+            : `Начни с ${nextTrack.emoji} ${nextTrack.title} — шаг за шагом до Middle`}
+        </div>
+        {current.mastered > 0 && (
+          <span className="progress home-roadmap__bar" aria-hidden>
+            <span className="progress__fill" style={{ width: `${pct}%` }} />
           </span>
-        ))}
-      </span>
-      <h2 className="first-run__title">Начни с разминки</h2>
-      <p className="hint">10 коротких вопросов по UX, гайдлайнам и Figma — минут на пять. После них подскажу, с чего лучше начать.</p>
-      <button className="button button--primary" disabled={starting} onClick={() => onStart({ mode: 'warmup' })}>
-        Начать
-      </button>
-      <button
-        className="link first-run__other"
-        onClick={() => {
-          onTab('tracks');
-          window.scrollTo({ top: 0 });
-        }}
-      >
-        Выбрать тему из списка
-      </button>
-    </section>
+        )}
+      </div>
+    </button>
   );
 }
 
@@ -439,8 +542,10 @@ function Reading({ topics, onLesson }: { topics: Profile['weakTopics'] } & Pick<
   );
 }
 
+type MainTab = 'progress' | 'tracks' | 'learn';
+
 /** Иконки вкладок 24×24: столбики прогресса, стопка карточек тем и раскрытая книга */
-const TAB_ICONS: Record<HomeTab, ReactNode> = {
+const TAB_ICONS: Record<MainTab, ReactNode> = {
   progress: (
     <>
       <rect x="3.5" y="12" width="4.5" height="8.5" rx="2" />
@@ -464,24 +569,25 @@ const TAB_ICONS: Record<HomeTab, ReactNode> = {
   ),
 };
 
-const TAB_LABELS: Record<HomeTab, string> = { progress: 'Прогресс', tracks: 'Темы', learn: 'Учебник' };
+const TAB_LABELS: Record<MainTab, string> = { progress: 'Прогресс', tracks: 'Темы', learn: 'Учебник' };
 
-/** Плавающий таббар-капсула над контентом */
+/** Плавающий таббар-капсула + отдельная круглая кнопка поиска справа (паттерн iOS 26 HIG) */
 function TabBar({ tab, onTab }: Pick<Props, 'tab' | 'onTab'>) {
+  const select = (t: HomeTab) => {
+    if (t === tab) return;
+    onTab(t);
+    window.scrollTo({ top: 0 });
+  };
   return (
     <nav className="tabbar" aria-label="Разделы">
       <div className="tabbar__pill" role="tablist">
-        {(Object.keys(TAB_LABELS) as HomeTab[]).map((t) => (
+        {(Object.keys(TAB_LABELS) as MainTab[]).map((t) => (
           <button
             key={t}
             role="tab"
             aria-selected={tab === t}
             className={`tabbar__item ${tab === t ? 'is-active' : ''}`}
-            onClick={() => {
-              if (t === tab) return;
-              onTab(t);
-              window.scrollTo({ top: 0 });
-            }}
+            onClick={() => select(t)}
           >
             <svg viewBox="0 0 24 24" aria-hidden>
               {TAB_ICONS[t]}
@@ -490,6 +596,21 @@ function TabBar({ tab, onTab }: Pick<Props, 'tab' | 'onTab'>) {
           </button>
         ))}
       </div>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab === 'search'}
+        aria-label="Поиск по учебнику"
+        className={`tabbar__search ${tab === 'search' ? 'is-active' : ''}`}
+        onClick={() => select('search')}
+      >
+        <span className="tabbar__search-inner">
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M19.5 19.5l-3.6-3.6" />
+          </svg>
+        </span>
+      </button>
     </nav>
   );
 }
@@ -500,7 +621,7 @@ function catLine(p: Profile): [CatMood, string] {
   if (p.streak.todayDone) return ['happy', `На сегодня всё готово${name}! Если есть настроение — можем порешать ещё.`];
   if (p.reviewDue > 0) return ['idle', `Есть ${p.reviewDue} ${questionsWord(p.reviewDue)} на повторение. Разберём?`];
   if (p.streak.current > 0) return ['idle', `Уже ${p.streak.current} ${days(p.streak.current)} подряд — не дадим стрику сгореть!`];
-  return ['idle', `Мяу${name}! Я ${CAT_NAME}. Пройдём 10 вопросов?`];
+  return ['idle', `Мяу${name}! Я ${CAT_NAME}. Учим UX/UI поэтапно — с чего начнём?`];
 }
 
 function HomeSkeleton() {

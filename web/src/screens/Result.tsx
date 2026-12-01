@@ -55,7 +55,7 @@ function headline(ratio: number): { mood: CatMood; text: string } {
 function sessionTitle(s: SessionRequest): string {
   if (s.mode === 'track') return trackById.get(s.track)!.title;
   if (s.mode === 'lesson') return `Урок «${lessonById.get(s.lesson)!.title}»`;
-  if (s.mode === 'diagnostic') return 'Диагностика уровня';
+  if (s.mode === 'diagnostic') return 'Карта навыков';
   return s.mode === 'warmup' ? 'Разминка' : 'Повторение';
 }
 

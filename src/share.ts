@@ -75,13 +75,13 @@ export function shareContent(req: ShareRequest, streak: { current: number; best:
       .map((a) => `${String(a.label).slice(0, 20)} ${Math.max(0, Math.min(100, Math.round(Number(a.pct) || 0)))}%`)
       .join(' · ');
     const lines = [
-      `🧭 **Диагностика UX/UI: ${level.trim()}** — ${correct} из ${total} (${pct}%)`,
+      `🧭 **Карта навыков UX/UI: ${level.trim()}** — ${correct} из ${total} (${pct}%)`,
       '',
       breakdown,
       '',
-      'Проверь свой профиль по 6 направлениям за 5 минут:',
+      'Узнай свой уровень по 6 направлениям за 5 минут:',
     ];
-    return { image: 'result', lines, button: 'Пройти диагностику', startParam: 'share_diagnostic' };
+    return { image: 'result', lines, button: 'Узнать свой уровень', startParam: 'share_diagnostic' };
   }
 
   const { correct, total, session } = req;

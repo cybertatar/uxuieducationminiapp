@@ -4,6 +4,7 @@ import { validateInitData } from '../src/auth';
 import { applyAnswer } from '../src/review';
 import { pickDailyQuestion, pickDiagnosticSession, pickTrackSession, pickWarmupSession } from '../src/select';
 import { DIAGNOSTIC_AXES, DIAGNOSTIC_PER_AXIS, diagnosticLevel, scoreDiagnostic } from '../src/diagnostic';
+import { nextRoadmapLesson, ROADMAP_STAGES } from '../src/roadmap';
 import { shareContent } from '../src/share';
 import { applyActivity, streakAtRisk, streakFreezePending, visibleStreak } from '../src/streak';
 import { searchLessons } from '../src/lesson-search';
@@ -628,5 +629,26 @@ describe('диагностика уровня', () => {
     expect(content!.startParam).toBe('share_diagnostic');
     expect(content!.lines.join('\n')).toContain('Middle');
     expect(content!.lines.join('\n')).toContain('14 из 18');
+  });
+});
+
+
+describe('роадмап дизайнера', () => {
+  it('5 этапов покрывают все 22 трека ровно по одному разу', () => {
+    const listed = ROADMAP_STAGES.flatMap((s) => s.tracks);
+    expect(new Set(listed).size).toBe(listed.length);
+    expect(new Set(listed)).toEqual(new Set(tracks.map((t) => t.id)));
+  });
+
+  it('nextRoadmapLesson возвращает первый непрочитанный урок по порядку этапов', () => {
+    const first = nextRoadmapLesson(lessons, new Set())!;
+    expect(first.stage.code).toBe('01');
+    expect(first.track).toBe(ROADMAP_STAGES[0].tracks[0]);
+
+    const afterFirst = nextRoadmapLesson(lessons, new Set([first.lesson.id]))!;
+    expect(afterFirst.lesson.id).not.toBe(first.lesson.id);
+
+    const allRead = nextRoadmapLesson(lessons, new Set(lessons.map((l) => l.id)));
+    expect(allRead).toBeNull();
   });
 });
