@@ -1,11 +1,12 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { sections, trackById, type SectionId, type TrackId } from '../../../content/meta';
 import type { Profile } from '../../../src/api-types';
 import { ROADMAP_STAGES } from '../../../src/roadmap';
 import { accuracy, trackHighlights } from '../../../src/stats';
+import { lazyRetry } from '../lazy';
 
-const LearnTab = lazy(() => import('./LearnTab'));
-const SearchTab = lazy(() => import('./SearchTab'));
+const LearnTab = lazyRetry(() => import('./LearnTab'));
+const SearchTab = lazyRetry(() => import('./SearchTab'));
 import type { SessionMode } from '../App';
 import { Cat, CAT_NAME, type CatMood } from '../Cat';
 import { days, plural, questionsWord, shortDate, WEEKDAYS } from '../format';

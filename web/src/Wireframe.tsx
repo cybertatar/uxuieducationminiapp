@@ -1,14 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toSvg, trackCovers, type Illustration } from './illustrations/covers';
+import { importWithRetry } from './lazy';
 
 let allCache: Record<string, Illustration> | null = null;
 let allPromise: Promise<Record<string, Illustration>> | null = null;
 
 function loadAllIllustrations() {
-  allPromise ??= import('./illustrations').then((m) => {
-    allCache = m.illustrations;
-    return m.illustrations;
-  });
+  allPromise ??= importWithRetry(() => import('./illustrations'))
+    .then((m) => {
+      allCache = m.illustrations;
+      return m.illustrations;
+    })
+    .catch((err) => {
+      allPromise = null;
+      throw err;
+    });
   return allPromise;
 }
 
@@ -26,9 +32,11 @@ export function Wireframe({ name, className = '' }: { name: string; className?: 
       return;
     }
     let alive = true;
-    loadAllIllustrations().then((all) => {
-      if (alive) setLoaded(all[name]);
-    });
+    loadAllIllustrations()
+      .then((all) => {
+        if (alive) setLoaded(all[name]);
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };

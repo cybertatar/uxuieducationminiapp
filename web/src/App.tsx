@@ -1,24 +1,25 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { sections, tracks, type SectionId, type TrackId } from '../../content/meta';
 import type { CompleteResponse, Profile } from '../../src/api-types';
 import { api } from './api';
 import { Cat } from './Cat';
 import { ErrorBoundary } from './ErrorBoundary';
+import { importWithRetry, lazyRetry } from './lazy';
 import { OverscrollCat } from './OverscrollCat';
 import { WinterDecor } from './WinterDecor';
 import { Home, type HomeTab, type SectionFilter } from './screens/Home';
 import type { QuizResult } from './screens/Quiz';
 import { tg } from './tg';
 
-const Quiz = lazy(() => import('./screens/Quiz').then((m) => ({ default: m.Quiz })));
-const Result = lazy(() => import('./screens/Result').then((m) => ({ default: m.Result })));
-const LearnTrack = lazy(() => import('./screens/LearnTrack').then((m) => ({ default: m.LearnTrack })));
-const Lesson = lazy(() => import('./screens/Lesson').then((m) => ({ default: m.Lesson })));
-const Calendar = lazy(() => import('./screens/Calendar').then((m) => ({ default: m.Calendar })));
-const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
-const Suggest = lazy(() => import('./screens/Suggest').then((m) => ({ default: m.Suggest })));
-const Support = lazy(() => import('./screens/Support').then((m) => ({ default: m.Support })));
-const SupportOffer = lazy(() => import('./screens/Support').then((m) => ({ default: m.SupportOffer })));
+const Quiz = lazyRetry(() => import('./screens/Quiz').then((m) => ({ default: m.Quiz })));
+const Result = lazyRetry(() => import('./screens/Result').then((m) => ({ default: m.Result })));
+const LearnTrack = lazyRetry(() => import('./screens/LearnTrack').then((m) => ({ default: m.LearnTrack })));
+const Lesson = lazyRetry(() => import('./screens/Lesson').then((m) => ({ default: m.Lesson })));
+const Calendar = lazyRetry(() => import('./screens/Calendar').then((m) => ({ default: m.Calendar })));
+const Settings = lazyRetry(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
+const Suggest = lazyRetry(() => import('./screens/Suggest').then((m) => ({ default: m.Suggest })));
+const Support = lazyRetry(() => import('./screens/Support').then((m) => ({ default: m.Support })));
+const SupportOffer = lazyRetry(() => import('./screens/Support').then((m) => ({ default: m.SupportOffer })));
 
 export type SessionMode =
   | { mode: 'track'; track: TrackId }
@@ -96,9 +97,11 @@ export function App() {
   useEffect(() => {
     const param = tg?.initDataUnsafe?.start_param;
     if (!param) return;
-    import('../../content/lessons').then(({ lessonById }) => {
-      if (lessonById.has(param)) setScreen({ name: 'lesson', id: param });
-    });
+    importWithRetry(() => import('../../content/lessons'))
+      .then(({ lessonById }) => {
+        if (lessonById.has(param)) setScreen({ name: 'lesson', id: param });
+      })
+      .catch(() => {});
   }, []);
 
   const refresh = useCallback(() => {

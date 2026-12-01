@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react';
 import type { Lesson, Link, TrackId } from '../../content/meta';
 import { ExternalLink } from './ExternalLink';
+import { importWithRetry } from './lazy';
 
 let lessonLookup: ((track: TrackId, topic: string) => Lesson | undefined) | null = null;
 let lookupPromise: Promise<(track: TrackId, topic: string) => Lesson | undefined> | null = null;
 
 function loadLessonLookup() {
-  lookupPromise ??= import('../../content/lessons').then((m) => {
-    lessonLookup = m.lessonForTopic;
-    return m.lessonForTopic;
-  });
+  lookupPromise ??= importWithRetry(() => import('../../content/lessons'))
+    .then((m) => {
+      lessonLookup = m.lessonForTopic;
+      return m.lessonForTopic;
+    })
+    .catch((err) => {
+      lookupPromise = null;
+      throw err;
+    });
   return lookupPromise;
 }
 
@@ -30,9 +36,11 @@ export function StudyLinks({ track, topic, links, onLesson }: Props) {
       return;
     }
     let alive = true;
-    loadLessonLookup().then((fn) => {
-      if (alive) setLesson(fn(track, topic));
-    });
+    loadLessonLookup()
+      .then((fn) => {
+        if (alive) setLesson(fn(track, topic));
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };
