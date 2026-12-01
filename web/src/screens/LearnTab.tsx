@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { lessons, readingMinutes } from '../../../content/lessons';
 import { sections, trackById, type SectionId, type TrackId } from '../../../content/meta';
 import type { Profile } from '../../../src/api-types';
@@ -26,6 +26,8 @@ interface Props {
   profile: Profile;
   learnSection: SectionId;
   onLearnSection: (section: SectionId) => void;
+  focusStageId?: string | null;
+  onClearFocusStage?: () => void;
   onLearnTrack: (track: TrackId) => void;
   onLesson: (id: string, back?: 'home') => void;
 }
@@ -35,11 +37,23 @@ export default function LearnTab({
   profile,
   learnSection,
   onLearnSection,
+  focusStageId,
+  onClearFocusStage,
   onLearnTrack,
   onLesson,
 }: Props) {
-  const [view, setView] = useState<LearnView>(loadView);
+  const [view, setView] = useState<LearnView>(() => (focusStageId ? 'roadmap' : loadView()));
   const read = useMemo(() => new Set(profile.lessonsRead), [profile.lessonsRead]);
+
+  useEffect(() => {
+    if (!focusStageId) return;
+    setView('roadmap');
+    const id = requestAnimationFrame(() => {
+      document.getElementById(`stage-${focusStageId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      onClearFocusStage?.();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [focusStageId, onClearFocusStage]);
 
   const switchView = (next: LearnView) => {
     setView(next);

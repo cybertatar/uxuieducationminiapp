@@ -1,5 +1,5 @@
 import { isTextOnly, WARMUP_SHARE, warmupPool, type Question, type SectionId } from '../content';
-import { DIAGNOSTIC_AXES, DIAGNOSTIC_PER_AXIS } from './diagnostic';
+import { DIAGNOSTIC_BUCKETS } from './diagnostic';
 import { isDue, type AnswerState } from './review';
 
 export const SESSION_SIZE = 10;
@@ -56,8 +56,9 @@ export function pickReviewSession(pool: Question[], answers: Answers, today: str
 }
 
 /**
- * Диагностика уровня: по DIAGNOSTIC_PER_AXIS (3) вопроса на каждую из 6 осей = 18 вопросов.
- * Стараемся брать вопросы из разных треков внутри оси и сначала неотвеченные; оси чередуем по кругу.
+ * Проверка уровня: 18 вопросов, сбалансированных одновременно по 6 осям радара (по 3 на ось)
+ * и по всем 5 этапам роадмапа (минимум 2–5 вопросов на этап).
+ * Стараемся брать вопросы из разных треков и сначала неотвеченные; затем мягко перемешиваем.
  */
 export function pickDiagnosticSession(pool: Question[], answers: Answers, rng: Rng = Math.random): string[] {
   const byTrack = new Map<string, Question[]>();
@@ -67,14 +68,15 @@ export function pickDiagnosticSession(pool: Question[], answers: Answers, rng: R
     byTrack.set(q.track, list);
   }
 
-  const perAxis = DIAGNOSTIC_AXES.map((axis) => {
-    const picked: string[] = [];
-    const seen = new Set<string>();
-    const trackOrder = shuffle(axis.tracks, rng);
-    // Сначала пробуем взять по одному вопросу из разных треков оси, потом добираем из общего пула оси
-    for (let pass = 0; pass < DIAGNOSTIC_PER_AXIS && picked.length < DIAGNOSTIC_PER_AXIS; pass++) {
+  const seen = new Set<string>();
+  const picked: string[] = [];
+
+  for (const bucket of DIAGNOSTIC_BUCKETS) {
+    let taken = 0;
+    const trackOrder = shuffle(bucket.tracks, rng);
+    for (let pass = 0; pass < bucket.count && taken < bucket.count; pass++) {
       for (const trackId of trackOrder) {
-        if (picked.length >= DIAGNOSTIC_PER_AXIS) break;
+        if (taken >= bucket.count) break;
         const candidates = (byTrack.get(trackId) ?? []).filter((q) => !seen.has(q.id));
         if (candidates.length === 0) continue;
         const unseen = shuffle(candidates.filter((q) => !answers.has(q.id)), rng);
@@ -82,12 +84,12 @@ export function pickDiagnosticSession(pool: Question[], answers: Answers, rng: R
         const chosen = (unseen[0] ?? rest[0])!;
         seen.add(chosen.id);
         picked.push(chosen.id);
+        taken += 1;
       }
     }
-    return picked;
-  });
+  }
 
-  return Array.from({ length: DIAGNOSTIC_PER_AXIS }, (_, i) => perAxis.map((ids) => ids[i]).filter((id): id is string => id !== undefined)).flat();
+  return shuffle(picked, rng);
 }
 
 /** Вопрос дня для бота. Визуальные вопросы пропускаем: в чате их не показать. */

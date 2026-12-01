@@ -1,4 +1,5 @@
 export type TrackId =
+  | 'design-process'
   | 'heuristics'
   | 'ux-laws'
   | 'hig'
@@ -12,9 +13,11 @@ export type TrackId =
   | 'ui-patterns'
   | 'ai-ux'
   | 'info-architecture'
+  | 'wireframing-flows'
   | 'motion-ux'
   | 'ux-research'
   | 'product-metrics'
+  | 'portfolio-critique'
   | 'handoff-responsive'
   | 'figma-components'
   | 'figma-props'

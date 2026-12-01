@@ -29,7 +29,10 @@ interface Props {
   starting: boolean;
   onHome: () => void;
   onAgain: () => void;
-  onStartTrack: (track: TrackId) => void;
+  /** Переход в «Учебник» сразу к рекомендованному этапу роадмапа */
+  onOpenStage: (stageId: string | null) => void;
+  /** Отказ от маршрута — перейти к свободному выбору тем для тестов */
+  onOpenTracks: () => void;
   /** Открыть урок учебника по теме ошибки */
   onLesson: (id: string) => void;
   /** «Предложить вопрос» по только что пройденной теме; нет — после разминки и повторения, где темы вперемешку */
@@ -73,7 +76,7 @@ function useCountUp(to: number, from: number, enabled: boolean) {
   return value;
 }
 
-export function Result({ result, session, profile, onProfile, onOfferSupport, onSettings, canRepeat, starting, onHome, onAgain, onStartTrack, onLesson, onSuggest, warmup, lessonActions }: Props) {
+export function Result({ result, session, profile, onProfile, onOfferSupport, onSettings, canRepeat, starting, onHome, onAgain, onOpenStage, onOpenTracks, onLesson, onSuggest, warmup, lessonActions }: Props) {
   const [streak, setStreak] = useState<CompleteResponse | null>(null);
   const ratio = result.correct / result.total;
   const { mood, text } = headline(ratio);
@@ -158,23 +161,53 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
       </div>
 
       {diagnostic && (
-        <section className="card result__radar" aria-label="Карта навыков">
-          <RadarChart axes={diagnostic.axes} />
-          <div className="result__radar-meta">
-            <div>
-              <span className="hint">Сильная сторона</span>
-              <b>
-                {diagnostic.strongest.label} · {diagnostic.strongest.pct}%
-              </b>
+        <>
+          <section className="card result__radar" aria-label="Карта навыков">
+            <RadarChart axes={diagnostic.axes} />
+            <div className="result__radar-meta">
+              <div>
+                <span className="hint">Сильная сторона</span>
+                <b>
+                  {diagnostic.strongest.label} · {diagnostic.strongest.pct}%
+                </b>
+              </div>
+              <div>
+                <span className="hint">Точка роста</span>
+                <b>
+                  {diagnostic.weakest.label} · {diagnostic.weakest.pct}%
+                </b>
+              </div>
             </div>
-            <div>
-              <span className="hint">Точка роста</span>
-              <b>
-                {diagnostic.weakest.label} · {diagnostic.weakest.pct}%
-              </b>
+          </section>
+
+          <section className="card home-roadmap" aria-label="Рекомендация по маршруту">
+            <div className="home-roadmap__top">
+              <span className="home-roadmap__label">Куда дальше</span>
+              <span className="hint nowrap">{diagnostic.pct}% всего</span>
             </div>
-          </div>
-        </section>
+            <ol className="home-roadmap__rail" aria-label="Результат по 5 этапам маршрута">
+              {diagnostic.stages.map((s, i) => {
+                const isTarget = diagnostic.recommendedStage?.id === s.stage.id;
+                const isCleared = !isTarget && s.total > 0 && s.pct >= 67;
+                const state = isTarget ? 'is-current' : isCleared ? 'is-done' : '';
+                return (
+                  <li key={s.stage.id} className={`home-roadmap__step ${state}`}>
+                    <span className="home-roadmap__dot">{isCleared ? '✓' : s.stage.code}</span>
+                    {i < diagnostic.stages.length - 1 && <span className={`home-roadmap__line ${isCleared ? 'is-done' : ''}`} aria-hidden />}
+                  </li>
+                );
+              })}
+            </ol>
+            <div className="home-roadmap__body">
+              <div className="home-roadmap__title">
+                {diagnostic.recommendedStage
+                  ? `Рекомендуем этап ${diagnostic.recommendedStage.code} · ${diagnostic.recommendedStage.title}`
+                  : 'Все 5 этапов на уверенном уровне'}
+              </div>
+              <div className="hint">{diagnostic.stageReason}</div>
+            </div>
+          </section>
+        </>
       )}
 
       {streak && (
@@ -267,12 +300,19 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
           <MainButton text="Выбрать тему" onClick={warmup.onTracks} secondary={{ text: 'На главную', onClick: onHome }} />
         )
       ) : diagnostic ? (
-        <MainButton
-          text={`Подтянуть: ${trackById.get(diagnostic.recommendedTrack)!.title}`}
-          onClick={() => onStartTrack(diagnostic.recommendedTrack)}
-          loading={starting}
-          secondary={{ text: 'На главную', onClick: onHome }}
-        />
+        diagnostic.recommendedStage ? (
+          <MainButton
+            text={`Начать с этапа ${diagnostic.recommendedStage.code}`}
+            onClick={() => onOpenStage(diagnostic.recommendedStage!.id)}
+            secondary={{ text: 'Решать тесты самому', onClick: onOpenTracks }}
+          />
+        ) : (
+          <MainButton
+            text="Выбрать тему для тестов"
+            onClick={onOpenTracks}
+            secondary={{ text: 'Открыть учебник', onClick: () => onOpenStage(null) }}
+          />
+        )
       ) : canRepeat ? (
         <MainButton
           text="Ещё 10 вопросов"

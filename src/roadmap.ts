@@ -19,15 +19,15 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
     code: '01',
     id: 'foundations',
     title: 'Мышление и база',
-    subtitle: 'Как люди думают, ошибаются и принимают решения',
-    tracks: ['ux-laws', 'heuristics', 'dark-patterns'],
+    subtitle: 'Как рождается фича и как люди думают и ошибаются',
+    tracks: ['design-process', 'ux-laws', 'heuristics', 'dark-patterns'],
   },
   {
     code: '02',
     id: 'discover',
     title: 'Исследование и структура',
-    subtitle: 'Как понять задачу и разложить продукт по полочкам',
-    tracks: ['ux-research', 'info-architecture'],
+    subtitle: 'Как понять задачу, разложить продукт и нарисовать флоу',
+    tracks: ['ux-research', 'info-architecture', 'wireframing-flows'],
   },
   {
     code: '03',
@@ -55,9 +55,9 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
   {
     code: '05',
     id: 'scale',
-    title: 'Проверка, системы и продукт',
-    subtitle: 'Тестируем гипотезы, растим дизайн-систему и метрики',
-    tracks: ['usability-testing', 'figma-variables', 'design-systems', 'product-metrics', 'ai-ux'],
+    title: 'Проверка, системы и рост',
+    subtitle: 'Тестируем гипотезы, растим дизайн-систему, метрики и карьеру',
+    tracks: ['usability-testing', 'figma-variables', 'design-systems', 'product-metrics', 'ai-ux', 'portfolio-critique'],
   },
 ];
 

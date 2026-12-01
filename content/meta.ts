@@ -22,6 +22,13 @@ export type {
 
 export const tracks: Track[] = [
   {
+    id: 'design-process',
+    title: 'Дизайн-процесс и бриф',
+    description: 'Double Diamond, Problem Statement, HMW, User Stories и работа с командой.',
+    art: 'track-design-process',
+    emoji: '📋',
+  },
+  {
     id: 'heuristics',
     title: 'Эвристики Нильсена',
     description: '10 принципов юзабилити Якоба Нильсена — база любого дизайн-ревью.',
@@ -85,6 +92,13 @@ export const tracks: Track[] = [
     emoji: '🗺️',
   },
   {
+    id: 'wireframing-flows',
+    title: 'User Flows и вайрфреймы',
+    description: 'Схемы переходов, скетчинг, Low-Fi черновики и 5 состояний экрана.',
+    art: 'track-wireframing-flows',
+    emoji: '🔀',
+  },
+  {
     id: 'motion-ux',
     title: 'Моушн и отклик',
     description: 'Тайминги, кривые ускорения, непрерывность, микровзаимодействия и reduced motion.',
@@ -104,6 +118,13 @@ export const tracks: Track[] = [
     description: 'Воронки, активация, Retention и когорты, HEART, North Star, A/B-тесты и UX ROI.',
     art: 'track-product-metrics',
     emoji: '📊',
+  },
+  {
+    id: 'portfolio-critique',
+    title: 'Портфолио и критика',
+    description: 'Структура UX-кейса, дизайн-ревью, whiteboard-задачи и рост от Junior к Senior.',
+    art: 'track-portfolio-critique',
+    emoji: '💼',
   },
   {
     id: 'hig',
@@ -179,7 +200,7 @@ export const tracks: Track[] = [
 
 /** Разделы экрана «Темы». Каждый трек — ровно в одном разделе, порядок совпадает с tracks. */
 export const sections: Section[] = [
-  { id: 'ux', title: 'UX/UI', tracks: ['heuristics', 'ux-laws', 'ux-writing', 'usability-testing', 'visual-design', 'dark-patterns', 'ui-patterns', 'ai-ux', 'info-architecture', 'motion-ux', 'ux-research', 'product-metrics'] },
+  { id: 'ux', title: 'UX/UI', tracks: ['design-process', 'heuristics', 'ux-laws', 'ux-writing', 'usability-testing', 'visual-design', 'dark-patterns', 'ui-patterns', 'ai-ux', 'info-architecture', 'wireframing-flows', 'motion-ux', 'ux-research', 'product-metrics', 'portfolio-critique'] },
   { id: 'guidelines', title: 'Гайдлайны', tracks: ['hig', 'material', 'wcag', 'handoff-responsive'] },
   { id: 'figma', title: 'Figma', tracks: ['figma-components', 'figma-props', 'figma-auto-layout', 'figma-variables', 'figma-prototyping', 'design-systems'] },
 ];

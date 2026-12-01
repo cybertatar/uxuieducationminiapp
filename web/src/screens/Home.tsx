@@ -38,6 +38,9 @@ interface Props {
   /** Поисковый запрос по учебнику: хранится в App, чтобы не сбрасывался при возврате из урока */
   learnQuery: string;
   onLearnQuery: (query: string) => void;
+  /** Этап роадмапа, к которому нужно прокрутить при переходе из проверки уровня */
+  focusStageId?: string | null;
+  onClearFocusStage?: () => void;
   /** Открыть тему учебника со списком уроков */
   onLearnTrack: (track: TrackId) => void;
   onLesson: (id: string, back?: 'home') => void;
@@ -48,7 +51,7 @@ interface Props {
 }
 
 /** Главная из трёх вкладок: прогресс с трекером занятий, список тем и учебник. */
-export function Home({ profile, starting, tab, onTab, section, onSection, onStart, learnSection, onLearnSection, learnQuery, onLearnQuery, onLearnTrack, onLesson, onSettings, onCalendar, onSuggest, onSupport }: Props) {
+export function Home({ profile, starting, tab, onTab, section, onSection, onStart, learnSection, onLearnSection, learnQuery, onLearnQuery, focusStageId, onClearFocusStage, onLearnTrack, onLesson, onSettings, onCalendar, onSuggest, onSupport }: Props) {
   return (
     <>
       {!profile ? (
@@ -59,7 +62,7 @@ export function Home({ profile, starting, tab, onTab, section, onSection, onStar
         <TracksTab profile={profile} starting={starting} onStart={onStart} section={section} onSection={onSection} onSuggest={onSuggest} />
       ) : tab === 'learn' ? (
         <Suspense fallback={<HomeSkeleton />}>
-          <LearnTab profile={profile} learnSection={learnSection} onLearnSection={onLearnSection} onLearnTrack={onLearnTrack} onLesson={onLesson} />
+          <LearnTab profile={profile} learnSection={learnSection} onLearnSection={onLearnSection} focusStageId={focusStageId} onClearFocusStage={onClearFocusStage} onLearnTrack={onLearnTrack} onLesson={onLesson} />
         </Suspense>
       ) : (
         <Suspense fallback={<HomeSkeleton />}>

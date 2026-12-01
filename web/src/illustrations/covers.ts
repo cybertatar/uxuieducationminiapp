@@ -333,6 +333,51 @@ const writingTrackArt: Record<string, Illustration> = {
   ),
 };
 
+const roadmapTracksArt: Record<string, Illustration> = {
+  'track-design-process': ill(
+    320,
+    112,
+    '',
+    // Два ромба Double Diamond
+    path('M44 56L100 22L156 56L100 90Z', 'stroke-accent') +
+      path('M164 56L220 22L276 56L220 90Z', 'stroke-accent') +
+      circle(44, 56, 4, 'accent') +
+      circle(160, 56, 5, 'accent') +
+      circle(276, 56, 4, 'success') +
+      text(100, 60, 'Проблема', { size: 10, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(220, 60, 'Решение', { size: 10, weight: 700, cls: 'ink', anchor: 'middle' }),
+  ),
+  'track-wireframing-flows': ill(
+    320,
+    112,
+    '',
+    card(22, 26, 66, 60, 10) +
+      lines(32, 42, [44, 34], 9) +
+      path('M88 56H122', 'stroke-accent') +
+      path('M148 32L174 56L148 80L122 56Z', 'tonal') +
+      text(148, 60, '?', { size: 13, weight: 700, cls: 'accent', anchor: 'middle' }) +
+      path('M174 56H204V36H226M174 56H204V76H226', 'stroke-accent') +
+      card(226, 18, 72, 34, 8) +
+      lines(236, 32, [48], 8) +
+      card(226, 60, 72, 34, 8) +
+      lines(236, 74, [42], 8),
+  ),
+  'track-portfolio-critique': ill(
+    320,
+    112,
+    '',
+    card(20, 16, 170, 80, 12) +
+      rect(32, 28, 56, 36, 'tonal', 6) +
+      text(98, 40, 'UX-кейс', { size: 11, weight: 700, cls: 'ink' }) +
+      lines(98, 50, [76, 60], 9) +
+      rect(32, 72, 66, 16, 'success', 8) +
+      text(65, 83, 'Итог +18%', { size: 9, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      card(204, 24, 96, 64, 12) +
+      text(216, 44, 'Ревью', { size: 10, weight: 700, cls: 'accent' }) +
+      lines(216, 54, [68, 52], 9),
+  ),
+};
+
 export const trackCovers: Record<string, Illustration> = {
   ...trackArt,
   ...aiUxTrackArt,
@@ -345,6 +390,7 @@ export const trackCovers: Record<string, Illustration> = {
   ...productMetricsTrackArt,
   ...prototypingTrackArt,
   ...researchTrackArt,
+  ...roadmapTracksArt,
   ...systemsTrackArt,
   ...uiPatternsTrackArt,
   ...uxResearchTrackArt,

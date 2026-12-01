@@ -579,7 +579,7 @@ describe('диагностика уровня', () => {
     expect(new Set(covered)).toEqual(new Set(tracks.map((t) => t.id)));
   });
 
-  it('подбирает 18 уникальных вопросов — по 3 на каждую из 6 осей', () => {
+  it('подбирает 18 уникальных вопросов — по 3 на каждую из 6 осей и покрывает все 5 этапов', () => {
     const ids = pickDiagnosticSession(questions, new Map());
     expect(ids).toHaveLength(DIAGNOSTIC_AXES.length * DIAGNOSTIC_PER_AXIS);
     expect(new Set(ids).size).toBe(ids.length);
@@ -587,17 +587,22 @@ describe('диагностика уровня', () => {
       const n = ids.filter((id) => axis.tracks.includes(questionById.get(id)!.track)).length;
       expect(n).toBe(DIAGNOSTIC_PER_AXIS);
     }
+    for (const stage of ROADMAP_STAGES) {
+      const n = ids.filter((id) => stage.tracks.includes(questionById.get(id)!.track)).length;
+      expect(n).toBeGreaterThanOrEqual(2);
+    }
   });
 
-  it('считает проценты по осям, грейд и рекомендуемый трек из самой слабой оси', () => {
+  it('считает проценты по осям, грейд и рекомендуемый этап роадмапа', () => {
     const qTracks: TrackId[] = [
-      'heuristics', 'ux-laws', 'info-architecture',
+      'design-process', 'heuristics', 'info-architecture',
       'visual-design', 'ui-patterns', 'ux-writing',
       'ux-research', 'usability-testing', 'product-metrics',
       'hig', 'material', 'handoff-responsive',
       'wcag', 'wcag', 'wcag',
       'figma-components', 'figma-auto-layout', 'design-systems',
     ];
+    // Все верные кроме wcag (0/3) → этапы 01–03 закрыты (100%), провал на этапе 04!
     const ans = qTracks.map((t) => t !== 'wcag');
     const summary = scoreDiagnostic(qTracks, ans);
     expect(summary.correct).toBe(15);
@@ -605,7 +610,11 @@ describe('диагностика уровня', () => {
     expect(summary.level.title).toBe('Middle');
     expect(summary.weakest.id).toBe('a11y');
     expect(summary.weakest.pct).toBe(0);
+    expect(summary.recommendedStage?.code).toBe('04');
     expect(summary.recommendedTrack).toBe('wcag');
+
+    const perfect = scoreDiagnostic(qTracks, qTracks.map(() => true));
+    expect(perfect.recommendedStage).toBeNull();
     expect(diagnosticLevel(90).title).toBe('Senior');
     expect(diagnosticLevel(50).title).toBe('Junior+');
     expect(diagnosticLevel(20).title).toBe('Junior');

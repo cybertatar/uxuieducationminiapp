@@ -90,6 +90,7 @@ export function App() {
   // Неизвестный раздел пейджер сам заменит первым
   const [learnSection, setLearnSection] = useState<SectionId>(() => loadPref<SectionId>(LEARN_KEY, sections[0].id));
   const [learnQuery, setLearnQuery] = useState('');
+  const [focusStageId, setFocusStageId] = useState<string | null>(null);
 
   // Ссылка t.me/<бот>?startapp=<id урока> — из «Поделиться уроком»: подгружаем список уроков и открываем нужный
   useEffect(() => {
@@ -130,6 +131,18 @@ export function App() {
     // Экран результатов длинный — без этого главная открылась бы с его прокруткой
     window.scrollTo({ top: 0 });
     refresh();
+  };
+
+  const openRoadmapStage = (stageId: string | null) => {
+    setFocusStageId(stageId);
+    setTab('learn');
+    setScreen({ name: 'home' });
+    refresh();
+  };
+
+  const openTracksSelfStudy = () => {
+    setTab('tracks');
+    goHome();
   };
 
   const openSupport = () => {
@@ -229,7 +242,8 @@ export function App() {
             onSettings={() => setScreen({ name: 'settings' })}
             onHome={goHome}
             onAgain={() => start(screen.session)}
-            onStartTrack={(track) => start({ mode: 'track', track })}
+            onOpenStage={openRoadmapStage}
+            onOpenTracks={openTracksSelfStudy}
             onLesson={openLesson}
             onSuggest={
               session.mode === 'track' || session.mode === 'lesson'
@@ -291,6 +305,8 @@ export function App() {
             }}
             learnQuery={learnQuery}
             onLearnQuery={setLearnQuery}
+            focusStageId={focusStageId}
+            onClearFocusStage={() => setFocusStageId(null)}
             onLearnTrack={openLearnTrack}
             onStart={start}
             onLesson={openLesson}

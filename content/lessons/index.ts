@@ -1,6 +1,7 @@
 import type { Lesson, LessonBlock, TrackId } from '../types';
 import { aiUxLessons } from './ai-ux';
 import { darkPatternsLessons } from './dark-patterns';
+import { designProcessLessons } from './design-process';
 import { designSystemsLessons } from './design-systems';
 import { figmaAutoLayoutLessons } from './figma-auto-layout';
 import { figmaComponentsLessons } from './figma-components';
@@ -13,6 +14,7 @@ import { higLessons } from './hig';
 import { infoArchitectureLessons } from './info-architecture';
 import { materialLessons } from './material';
 import { motionUxLessons } from './motion-ux';
+import { portfolioCritiqueLessons } from './portfolio-critique';
 import { productMetricsLessons } from './product-metrics';
 import { uiPatternsLessons } from './ui-patterns';
 import { uxLawsLessons } from './ux-laws';
@@ -21,9 +23,11 @@ import { usabilityTestingLessons } from './usability-testing';
 import { uxWritingLessons } from './ux-writing';
 import { visualDesignLessons } from './visual-design';
 import { wcagLessons } from './wcag';
+import { wireframingFlowsLessons } from './wireframing-flows';
 
 /** Уроки «Учебника». Внутри трека — в порядке изучения: от общего к частному. */
 export const lessons: Lesson[] = [
+  ...designProcessLessons,
   ...heuristicsLessons,
   ...uxLawsLessons,
   ...uxWritingLessons,
@@ -33,9 +37,11 @@ export const lessons: Lesson[] = [
   ...uiPatternsLessons,
   ...aiUxLessons,
   ...infoArchitectureLessons,
+  ...wireframingFlowsLessons,
   ...motionUxLessons,
   ...uxResearchLessons,
   ...productMetricsLessons,
+  ...portfolioCritiqueLessons,
   ...higLessons,
   ...materialLessons,
   ...wcagLessons,
