@@ -9,6 +9,14 @@ import { sprite, SPARKS, type CatMood } from './Cat';
 
 export type ShareCardData =
   | { kind: 'result'; tag: string; score: string; headline: string; answers: boolean[]; mood: CatMood }
+  | {
+      kind: 'diagnostic';
+      level: string;
+      score: string;
+      pct: number;
+      summary: string;
+      axes: { label: string; pct: number }[];
+    }
   | { kind: 'streak'; current: number; best: number; week: { label: string; active: boolean; isToday: boolean }[] }
   | { kind: 'lesson'; tag: string; title: string; description: string; meta: string };
 
@@ -58,6 +66,7 @@ export async function renderShareCard(data: ShareCardData): Promise<string> {
 
   ctx.textBaseline = 'alphabetic';
   if (data.kind === 'result') drawResult(ctx, data);
+  else if (data.kind === 'diagnostic') drawDiagnostic(ctx, data);
   else if (data.kind === 'streak') drawStreak(ctx, data);
   else drawLesson(ctx, data);
 
@@ -111,6 +120,97 @@ function drawResult(ctx: CanvasRenderingContext2D, d: Extract<ShareCardData, { k
     ctx.fill();
   });
   drawCat(ctx, d.mood);
+}
+
+function drawDiagnostic(ctx: CanvasRenderingContext2D, d: Extract<ShareCardData, { kind: 'diagnostic' }>) {
+  let y = tag(ctx, 'Диагностика UX/UI', 72);
+  ctx.fillStyle = C.text;
+  ctx.font = font(800, 124);
+  y += 136;
+  ctx.fillText(d.level, PAD - 4, y);
+
+  ctx.font = font(700, 44);
+  ctx.fillStyle = C.accent;
+  y += 66;
+  ctx.fillText(`${d.score} · ${d.pct}%`, PAD, y);
+
+  ctx.font = font(500, 28);
+  ctx.fillStyle = C.hint;
+  y += 28;
+  for (const line of clamp(ctx, wrap(ctx, d.summary, 540), 3, 540)) {
+    y += 38;
+    ctx.fillText(line, PAD, y);
+  }
+
+  // Радар компетенций справа
+  const cx = 945;
+  const cy = 355;
+  const radius = 195;
+  const n = d.axes.length;
+  const pt = (i: number, r: number): [number, number] => {
+    const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
+  };
+
+  for (const ratio of [0.33, 0.66, 1]) {
+    ctx.beginPath();
+    d.axes.forEach((_, i) => {
+      const [x, y] = pt(i, radius * ratio);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(23, 23, 28, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  d.axes.forEach((_, i) => {
+    const [x, y] = pt(i, radius);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = 'rgba(23, 23, 28, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  const valuePts = d.axes.map((a, i) => pt(i, radius * Math.max(0.1, a.pct / 100)));
+  ctx.beginPath();
+  valuePts.forEach(([x, y], i) => {
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(36, 129, 204, 0.24)';
+  ctx.fill();
+  ctx.strokeStyle = C.accent;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  for (const [x, y] of valuePts) {
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = C.accent;
+    ctx.fill();
+    ctx.strokeStyle = C.surface;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+
+  d.axes.forEach((a, i) => {
+    const [x, y] = pt(i, radius + 36);
+    const align: CanvasTextAlign = Math.abs(x - cx) < 12 ? 'center' : x > cx ? 'left' : 'right';
+    const dy = y < cy - radius * 0.7 ? -10 : y > cy + radius * 0.7 ? 18 : 0;
+    ctx.textAlign = align;
+    ctx.font = font(700, 22);
+    ctx.fillStyle = C.text;
+    ctx.fillText(a.label, x, y + dy);
+    ctx.font = font(700, 20);
+    ctx.fillStyle = C.accent;
+    ctx.fillText(`${a.pct}%`, x, y + dy + 25);
+  });
+  ctx.textAlign = 'left';
 }
 
 function drawStreak(ctx: CanvasRenderingContext2D, d: Extract<ShareCardData, { kind: 'streak' }>) {

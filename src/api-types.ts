@@ -52,8 +52,13 @@ export interface HistoryResponse {
   days: HistoryDay[];
 }
 
-/** lesson — вопросы на закрепление после урока */
-export type SessionRequest = { mode: 'track'; track: TrackId } | { mode: 'review' } | { mode: 'warmup' } | { mode: 'lesson'; lesson: string };
+/** lesson — вопросы на закрепление после урока; diagnostic — срез уровня по 6 осям */
+export type SessionRequest =
+  | { mode: 'track'; track: TrackId }
+  | { mode: 'review' }
+  | { mode: 'warmup' }
+  | { mode: 'diagnostic' }
+  | { mode: 'lesson'; lesson: string };
 
 export interface SessionResponse {
   questionIds: string[];
@@ -83,6 +88,7 @@ export type SettingsPatch = Partial<Pick<Settings, 'dailyEnabled' | 'dailyTime' 
 /** Чем поделиться. Счёт результата приходит с клиента: человек делится своим же итогом, подделывать его незачем. */
 export type ShareRequest = (
   | { kind: 'result'; session: SessionRequest; correct: number; total: number }
+  | { kind: 'diagnostic'; level: string; correct: number; total: number; axes: { label: string; pct: number }[] }
   | { kind: 'streak' }
   | { kind: 'lesson'; lessonId: string }
 ) & {

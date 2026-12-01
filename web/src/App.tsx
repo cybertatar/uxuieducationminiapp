@@ -20,7 +20,12 @@ const Suggest = lazy(() => import('./screens/Suggest').then((m) => ({ default: m
 const Support = lazy(() => import('./screens/Support').then((m) => ({ default: m.Support })));
 const SupportOffer = lazy(() => import('./screens/Support').then((m) => ({ default: m.SupportOffer })));
 
-export type SessionMode = { mode: 'track'; track: TrackId } | { mode: 'review' } | { mode: 'warmup' } | { mode: 'lesson'; lesson: string };
+export type SessionMode =
+  | { mode: 'track'; track: TrackId }
+  | { mode: 'review' }
+  | { mode: 'warmup' }
+  | { mode: 'diagnostic' }
+  | { mode: 'lesson'; lesson: string };
 
 /** Куда звать после разминки: тема, где больше всего ошибок (при равенстве — раньше в списке тем). Без ошибок — null. */
 function warmupNext(result: QuizResult): TrackId | null {
@@ -224,6 +229,7 @@ export function App() {
             onSettings={() => setScreen({ name: 'settings' })}
             onHome={goHome}
             onAgain={() => start(screen.session)}
+            onStartTrack={(track) => start({ mode: 'track', track })}
             onLesson={openLesson}
             onSuggest={
               session.mode === 'track' || session.mode === 'lesson'

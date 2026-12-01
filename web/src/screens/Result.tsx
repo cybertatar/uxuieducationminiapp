@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { lessonById, nextLesson } from '../../../content/lessons';
 import { trackById, tracks, type TrackId } from '../../../content/meta';
 import type { CompleteResponse, Profile, SessionRequest } from '../../../src/api-types';
+import { scoreDiagnostic } from '../../../src/diagnostic';
 import { api } from '../api';
 import { BackButton, MainButton } from '../buttons';
 import { Cat, type CatMood } from '../Cat';
 import { days } from '../format';
 import { Confetti } from '../quiz/Confetti';
+import { RadarChart } from '../RadarChart';
 import { StudyLinks } from '../StudyLinks';
 import { notificationsOff, saveSettings } from '../notify';
 import { ShareButton } from '../share';
@@ -27,6 +29,7 @@ interface Props {
   starting: boolean;
   onHome: () => void;
   onAgain: () => void;
+  onStartTrack: (track: TrackId) => void;
   /** Открыть урок учебника по теме ошибки */
   onLesson: (id: string) => void;
   /** «Предложить вопрос» по только что пройденной теме; нет — после разминки и повторения, где темы вперемешку */
@@ -52,6 +55,7 @@ function headline(ratio: number): { mood: CatMood; text: string } {
 function sessionTitle(s: SessionRequest): string {
   if (s.mode === 'track') return trackById.get(s.track)!.title;
   if (s.mode === 'lesson') return `Урок «${lessonById.get(s.lesson)!.title}»`;
+  if (s.mode === 'diagnostic') return 'Диагностика уровня';
   return s.mode === 'warmup' ? 'Разминка' : 'Повторение';
 }
 
@@ -69,11 +73,12 @@ function useCountUp(to: number, from: number, enabled: boolean) {
   return value;
 }
 
-export function Result({ result, session, profile, onProfile, onOfferSupport, onSettings, canRepeat, starting, onHome, onAgain, onLesson, onSuggest, warmup, lessonActions }: Props) {
+export function Result({ result, session, profile, onProfile, onOfferSupport, onSettings, canRepeat, starting, onHome, onAgain, onStartTrack, onLesson, onSuggest, warmup, lessonActions }: Props) {
   const [streak, setStreak] = useState<CompleteResponse | null>(null);
   const ratio = result.correct / result.total;
   const { mood, text } = headline(ratio);
   const shownStreak = useCountUp(streak?.current ?? 0, Math.max(0, (streak?.current ?? 1) - 1), !!streak?.extended);
+  const diagnostic = session.mode === 'diagnostic' ? scoreDiagnostic(result.tracks, result.answers) : null;
   const lessonTrack = session.mode === 'lesson' ? lessonById.get(session.lesson)!.track : null;
   const lesson =
     session.mode === 'lesson' && lessonActions && lessonTrack
@@ -105,22 +110,72 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
       <div className="result__hero">
         {ratio >= 0.8 && <Confetti count={24} />}
         <Cat mood={mood} size={112} />
-        <h1 className="result__title">{text}</h1>
+        {diagnostic ? (
+          <>
+            <span className="chip result__level">Уровень: {diagnostic.level.title}</span>
+            <h1 className="result__title">{diagnostic.level.title}</h1>
+            <p className="hint result__level-summary">{diagnostic.level.summary}</p>
+          </>
+        ) : (
+          <h1 className="result__title">{text}</h1>
+        )}
         <ol className="result__dots" aria-label={`${result.correct} из ${result.total} правильно`}>
           {result.answers.map((ok, i) => (
-            <li key={i} className={ok ? 'is-correct' : 'is-wrong'} style={{ animationDelay: `${i * 60}ms` }} />
+            <li key={i} className={ok ? 'is-correct' : 'is-wrong'} style={{ animationDelay: `${i * 45}ms` }} />
           ))}
         </ol>
         <p className="result__score">
-          {result.correct} из {result.total} правильно
+          {result.correct} из {result.total} правильно{diagnostic ? ` · ${diagnostic.pct}%` : ''}
         </p>
-        <ShareButton
-          className="result__share"
-          label="Поделиться результатом"
-          request={{ kind: 'result', session, correct: result.correct, total: result.total }}
-          card={{ kind: 'result', tag: sessionTitle(session), score: `${result.correct} из ${result.total}`, headline: text, answers: result.answers, mood }}
-        />
+        {diagnostic ? (
+          <ShareButton
+            className="result__share"
+            label="Поделиться радаром"
+            request={{
+              kind: 'diagnostic',
+              level: diagnostic.level.title,
+              correct: diagnostic.correct,
+              total: diagnostic.total,
+              axes: diagnostic.axes.map((a) => ({ label: a.shortLabel, pct: a.pct })),
+            }}
+            card={{
+              kind: 'diagnostic',
+              level: diagnostic.level.title,
+              score: `${diagnostic.correct} из ${diagnostic.total}`,
+              pct: diagnostic.pct,
+              summary: diagnostic.level.summary,
+              axes: diagnostic.axes.map((a) => ({ label: a.shortLabel, pct: a.pct })),
+            }}
+          />
+        ) : (
+          <ShareButton
+            className="result__share"
+            label="Поделиться результатом"
+            request={{ kind: 'result', session, correct: result.correct, total: result.total }}
+            card={{ kind: 'result', tag: sessionTitle(session), score: `${result.correct} из ${result.total}`, headline: text, answers: result.answers, mood }}
+          />
+        )}
       </div>
+
+      {diagnostic && (
+        <section className="card result__radar" aria-label="Карта навыков">
+          <RadarChart axes={diagnostic.axes} />
+          <div className="result__radar-meta">
+            <div>
+              <span className="hint">Сильная сторона</span>
+              <b>
+                {diagnostic.strongest.label} · {diagnostic.strongest.pct}%
+              </b>
+            </div>
+            <div>
+              <span className="hint">Точка роста</span>
+              <b>
+                {diagnostic.weakest.label} · {diagnostic.weakest.pct}%
+              </b>
+            </div>
+          </div>
+        </section>
+      )}
 
       {streak && (
         <div className={`card result__streak ${streak.extended ? 'is-new' : ''}`}>
@@ -211,6 +266,13 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
         ) : (
           <MainButton text="Выбрать тему" onClick={warmup.onTracks} secondary={{ text: 'На главную', onClick: onHome }} />
         )
+      ) : diagnostic ? (
+        <MainButton
+          text={`Подтянуть: ${trackById.get(diagnostic.recommendedTrack)!.title}`}
+          onClick={() => onStartTrack(diagnostic.recommendedTrack)}
+          loading={starting}
+          secondary={{ text: 'На главную', onClick: onHome }}
+        />
       ) : canRepeat ? (
         <MainButton
           text="Ещё 10 вопросов"

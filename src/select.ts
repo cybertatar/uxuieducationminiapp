@@ -1,4 +1,5 @@
 import { isTextOnly, WARMUP_SHARE, warmupPool, type Question, type SectionId } from '../content';
+import { DIAGNOSTIC_AXES, DIAGNOSTIC_PER_AXIS } from './diagnostic';
 import { isDue, type AnswerState } from './review';
 
 export const SESSION_SIZE = 10;
@@ -52,6 +53,41 @@ export function pickReviewSession(pool: Question[], answers: Answers, today: str
   return shuffle(pool.filter((q) => isDue(answers.get(q.id), today)), rng)
     .slice(0, SESSION_SIZE)
     .map((q) => q.id);
+}
+
+/**
+ * Диагностика уровня: по DIAGNOSTIC_PER_AXIS (3) вопроса на каждую из 6 осей = 18 вопросов.
+ * Стараемся брать вопросы из разных треков внутри оси и сначала неотвеченные; оси чередуем по кругу.
+ */
+export function pickDiagnosticSession(pool: Question[], answers: Answers, rng: Rng = Math.random): string[] {
+  const byTrack = new Map<string, Question[]>();
+  for (const q of pool) {
+    const list = byTrack.get(q.track) ?? [];
+    list.push(q);
+    byTrack.set(q.track, list);
+  }
+
+  const perAxis = DIAGNOSTIC_AXES.map((axis) => {
+    const picked: string[] = [];
+    const seen = new Set<string>();
+    const trackOrder = shuffle(axis.tracks, rng);
+    // Сначала пробуем взять по одному вопросу из разных треков оси, потом добираем из общего пула оси
+    for (let pass = 0; pass < DIAGNOSTIC_PER_AXIS && picked.length < DIAGNOSTIC_PER_AXIS; pass++) {
+      for (const trackId of trackOrder) {
+        if (picked.length >= DIAGNOSTIC_PER_AXIS) break;
+        const candidates = (byTrack.get(trackId) ?? []).filter((q) => !seen.has(q.id));
+        if (candidates.length === 0) continue;
+        const unseen = shuffle(candidates.filter((q) => !answers.has(q.id)), rng);
+        const rest = shuffle(candidates.filter((q) => answers.has(q.id)), rng);
+        const chosen = (unseen[0] ?? rest[0])!;
+        seen.add(chosen.id);
+        picked.push(chosen.id);
+      }
+    }
+    return picked;
+  });
+
+  return Array.from({ length: DIAGNOSTIC_PER_AXIS }, (_, i) => perAxis.map((ids) => ids[i]).filter((id): id is string => id !== undefined)).flat();
 }
 
 /** Вопрос дня для бота. Визуальные вопросы пропускаем: в чате их не показать. */

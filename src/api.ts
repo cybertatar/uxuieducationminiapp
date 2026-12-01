@@ -31,7 +31,7 @@ import { parseReport, REPORTS_PER_DAY } from './reports';
 import { isDue } from './review';
 import { parseSuggestion, SUGGESTIONS_PER_DAY } from './suggestions';
 import { shouldOfferSupport } from './support';
-import { pickReviewSession, pickTrackSession, pickWarmupSession } from './select';
+import { pickDiagnosticSession, pickReviewSession, pickTrackSession, pickWarmupSession } from './select';
 import { decodeShareImage, shareCaption, shareContent, sharePlainText } from './share';
 import { weakTopics } from './stats';
 import { pauseUntil, recordActivity, recordAnswer, today, updateSettings } from './service';
@@ -148,6 +148,9 @@ api.post('/session', async (c) => {
   }
   if (body.mode === 'warmup') {
     return c.json({ questionIds: pickWarmupSession(questionById, answers) });
+  }
+  if (body.mode === 'diagnostic') {
+    return c.json({ questionIds: pickDiagnosticSession(questions, answers) });
   }
   if (body.mode === 'lesson') {
     const lesson = lessonById.get(body.lesson);

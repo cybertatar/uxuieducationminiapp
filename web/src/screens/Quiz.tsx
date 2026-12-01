@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { correctOption, questionById, trackById, type Question } from '../../../content';
+import { questionById } from '../../../content';
+import { correctOption, trackById, type Question, type TrackId } from '../../../content/meta';
 import type { ReportAnswer, SessionRequest } from '../../../src/api-types';
 import { api } from '../api';
 import { BackButton, MainButton } from '../buttons';
@@ -14,6 +15,8 @@ export interface QuizResult {
   correct: number;
   /** Верно или нет — по порядку вопросов */
   answers: boolean[];
+  /** Треки вопросов в том же порядке, что и answers — для радара диагностики */
+  tracks: TrackId[];
   mistakes: Question[];
 }
 
@@ -73,6 +76,7 @@ export function Quiz({ session, questionIds, streakCounted, onExit, onFinish }: 
         total: questions.length,
         correct: results.filter(Boolean).length,
         answers: results,
+        tracks: questions.map((item) => item.track),
         mistakes: questions.filter((_, i) => !results[i]),
       });
       return;

@@ -145,6 +145,19 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
         </button>
       )}
 
+      <button className="card review diagnostic-cta" disabled={starting} onClick={() => onStart({ mode: 'diagnostic' })}>
+        <span className="review__icon diagnostic-cta__icon" aria-hidden>
+          🧭
+        </span>
+        <span className="review__body">
+          <span className="review__title">Диагностика уровня</span>
+          <span className="hint">18 вопросов по 6 направлениям · радар навыков и карточка</span>
+        </span>
+        <span className="chevron" aria-hidden>
+          ›
+        </span>
+      </button>
+
       {answered && (
         <>
           <h2 className="section-title">Статистика</h2>

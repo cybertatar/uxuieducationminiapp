@@ -3363,3 +3363,88 @@ textarea.suggest__input {
 .year__cell.is-frozen {
   background: #4dabf7;
 }
+
+
+/* ---------- Диагностика и радар навыков ---------- */
+
+.diagnostic-cta__icon {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.result__level {
+  margin-bottom: 4px;
+}
+
+.result__level-summary {
+  max-width: 300px;
+  text-align: center;
+  margin-top: -2px;
+}
+
+.result__radar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.radar {
+  width: 100%;
+  max-width: 310px;
+  height: auto;
+  overflow: visible;
+}
+
+.radar__ring {
+  fill: none;
+  stroke: var(--separator);
+  stroke-width: 1;
+}
+
+.radar__spoke {
+  stroke: var(--separator);
+  stroke-width: 1;
+}
+
+.radar__area {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.radar__dot {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.radar__label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.radar__pct {
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--accent);
+}
+
+.result__radar-meta {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--separator);
+}
+
+.result__radar-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}

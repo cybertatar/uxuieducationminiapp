@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { createHmac } from 'node:crypto';
 import { validateInitData } from '../src/auth';
 import { applyAnswer } from '../src/review';
-import { pickDailyQuestion, pickTrackSession, pickWarmupSession } from '../src/select';
+import { pickDailyQuestion, pickDiagnosticSession, pickTrackSession, pickWarmupSession } from '../src/select';
+import { DIAGNOSTIC_AXES, DIAGNOSTIC_PER_AXIS, diagnosticLevel, scoreDiagnostic } from '../src/diagnostic';
+import { shareContent } from '../src/share';
 import { applyActivity, streakAtRisk, streakFreezePending, visibleStreak } from '../src/streak';
 import { searchLessons } from '../src/lesson-search';
 import { addDays, localDate, nextOccurrence, zonedToUtc } from '../src/time';
 import { plural } from '../src/bot';
-import { lessons, questionById, questions, questionsByTrack, sections, trackById, warmupPool, type ChoiceQuestion, type OrderQuestion, type Question, type TrackId } from '../content';
+import { lessons, questionById, questions, questionsByTrack, sections, trackById, tracks, warmupPool, type ChoiceQuestion, type OrderQuestion, type Question, type TrackId } from '../content';
 import { REPORT_COMMENT_MAX, REPORT_REASONS } from '../src/api-types';
 import { parseReport, reportText, type ReportRow } from '../src/reports';
 import { authorName, nextQuestionId, normalizeSource, parseSuggestion, questionSnippet, suggestionText, type SuggestionRow } from '../src/suggestions';
@@ -565,5 +567,66 @@ describe('типографика', () => {
     expect(typo('и в то же время')).toBe(`и${n}в${n}то${n}же время`);
     expect(typo('Уже 3 теста позади!')).toBe(`Уже${n}3${n}теста позади!`);
     expect(typo('Было бы здорово')).toBe(`Было${n}бы здорово`);
+  });
+});
+
+
+describe('диагностика уровня', () => {
+  it('6 осей покрывают все треки ровно по одному разу', () => {
+    const covered = DIAGNOSTIC_AXES.flatMap((a) => a.tracks);
+    expect(new Set(covered).size).toBe(covered.length);
+    expect(new Set(covered)).toEqual(new Set(tracks.map((t) => t.id)));
+  });
+
+  it('подбирает 18 уникальных вопросов — по 3 на каждую из 6 осей', () => {
+    const ids = pickDiagnosticSession(questions, new Map());
+    expect(ids).toHaveLength(DIAGNOSTIC_AXES.length * DIAGNOSTIC_PER_AXIS);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const axis of DIAGNOSTIC_AXES) {
+      const n = ids.filter((id) => axis.tracks.includes(questionById.get(id)!.track)).length;
+      expect(n).toBe(DIAGNOSTIC_PER_AXIS);
+    }
+  });
+
+  it('считает проценты по осям, грейд и рекомендуемый трек из самой слабой оси', () => {
+    const qTracks: TrackId[] = [
+      'heuristics', 'ux-laws', 'info-architecture',
+      'visual-design', 'ui-patterns', 'ux-writing',
+      'ux-research', 'usability-testing', 'product-metrics',
+      'hig', 'material', 'handoff-responsive',
+      'wcag', 'wcag', 'wcag',
+      'figma-components', 'figma-auto-layout', 'design-systems',
+    ];
+    const ans = qTracks.map((t) => t !== 'wcag');
+    const summary = scoreDiagnostic(qTracks, ans);
+    expect(summary.correct).toBe(15);
+    expect(summary.total).toBe(18);
+    expect(summary.level.title).toBe('Middle');
+    expect(summary.weakest.id).toBe('a11y');
+    expect(summary.weakest.pct).toBe(0);
+    expect(summary.recommendedTrack).toBe('wcag');
+    expect(diagnosticLevel(90).title).toBe('Senior');
+    expect(diagnosticLevel(50).title).toBe('Junior+');
+    expect(diagnosticLevel(20).title).toBe('Junior');
+  });
+
+  it('формирует текст шеринга для карточки-радара', () => {
+    const content = shareContent(
+      {
+        kind: 'diagnostic',
+        level: 'Middle',
+        correct: 14,
+        total: 18,
+        axes: [
+          { label: 'База UX', pct: 100 },
+          { label: 'WCAG', pct: 33 },
+        ],
+      },
+      { current: 3, best: 5 },
+    );
+    expect(content).not.toBeNull();
+    expect(content!.startParam).toBe('share_diagnostic');
+    expect(content!.lines.join('\n')).toContain('Middle');
+    expect(content!.lines.join('\n')).toContain('14 из 18');
   });
 });

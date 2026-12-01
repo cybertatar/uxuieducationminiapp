@@ -52,6 +52,38 @@ export function shareContent(req: ShareRequest, streak: { current: number; best:
     return { image: 'streak', lines, button: 'Открыть тренажёр', startParam: 'share_streak' };
   }
 
+  if (req.kind === 'diagnostic') {
+    const { level, correct, total, axes } = req;
+    if (
+      typeof level !== 'string' ||
+      !level.trim() ||
+      level.length > 24 ||
+      !Number.isInteger(correct) ||
+      !Number.isInteger(total) ||
+      total < 1 ||
+      total > 50 ||
+      correct < 0 ||
+      correct > total ||
+      !Array.isArray(axes) ||
+      axes.length === 0 ||
+      axes.length > 8
+    ) {
+      return null;
+    }
+    const pct = Math.round((correct / total) * 100);
+    const breakdown = axes
+      .map((a) => `${String(a.label).slice(0, 20)} ${Math.max(0, Math.min(100, Math.round(Number(a.pct) || 0)))}%`)
+      .join(' · ');
+    const lines = [
+      `🧭 **Диагностика UX/UI: ${level.trim()}** — ${correct} из ${total} (${pct}%)`,
+      '',
+      breakdown,
+      '',
+      'Проверь свой профиль по 6 направлениям за 5 минут:',
+    ];
+    return { image: 'result', lines, button: 'Пройти диагностику', startParam: 'share_diagnostic' };
+  }
+
   const { correct, total, session } = req;
   if (!Number.isInteger(correct) || !Number.isInteger(total) || total < 1 || total > 50 || correct < 0 || correct > total) return null;
   const score = `**${correct} из ${total}**`;
@@ -66,6 +98,8 @@ export function shareContent(req: ShareRequest, streak: { current: number; best:
     head = `📖 Урок «${lesson.title}» прочитан, на закреплении — ${score}`;
   } else if (session.mode === 'warmup') {
     head = `🎯 Разминка в UX-тренажёре: ${score}`;
+  } else if (session.mode === 'diagnostic') {
+    head = `🧭 Диагностика UX/UI: ${score}`;
   } else {
     head = `↻ Повторение в UX-тренажёре: ${score}`;
   }

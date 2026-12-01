@@ -44,7 +44,7 @@ function parseContext(c: unknown): ReportContext | null {
   const s = raw.session as ReportContext['session'];
   if (s?.mode === 'track' && trackById.has(s.track)) res.session = { mode: 'track', track: s.track };
   else if (s?.mode === 'lesson' && lessonById.has(s.lesson)) res.session = { mode: 'lesson', lesson: s.lesson };
-  else if (s?.mode === 'review' || s?.mode === 'warmup') res.session = { mode: s.mode };
+  else if (s?.mode === 'review' || s?.mode === 'warmup' || s?.mode === 'diagnostic') res.session = { mode: s.mode };
   if (isIndex(raw.position) && isIndex(raw.total)) Object.assign(res, { position: raw.position, total: raw.total });
   for (const key of ['app', 'platform', 'tgVersion', 'scheme', 'viewport'] as const) {
     const v = str(raw[key]);
@@ -119,7 +119,9 @@ function sessionLine(c: ReportContext | null): string | null {
         ? `закрепление урока «${escape(lessonById.get(s.lesson)?.title ?? s.lesson)}»`
         : s.mode === 'review'
           ? 'повторение ошибок'
-          : 'разминка';
+          : s.mode === 'diagnostic'
+            ? 'диагностика уровня'
+            : 'разминка';
   const place = c.position !== undefined && c.total ? `, вопрос ${c.position + 1} из ${c.total}` : '';
   return `Сессия: ${name}${place}`;
 }
