@@ -18,6 +18,18 @@
   --success: #31a24c;
   --flame: #ff8a00;
 
+  /* Уютная новогодняя палитра (приглушённые тёплые и зимние оттенки) */
+  --winter-red: #d44d4a;
+  --winter-pine: #2f7d57;
+  --winter-gold: #e6a94c;
+  --winter-cream: #f6e7c8;
+  --winter-cocoa: #7c4a2d;
+  --winter-fluff: #ffffff;
+  --winter-snow: color-mix(in srgb, var(--accent) 26%, #ffffff);
+  --winter-cap: #ffffff;
+  --winter-cap-shadow: color-mix(in srgb, var(--accent) 18%, rgba(0, 0, 0, 0.08));
+  --winter-frost: color-mix(in srgb, var(--accent) 10%, transparent);
+
   --radius: 14px;
   --gap: 12px;
   --side: 16px;
@@ -39,6 +51,16 @@
     --link: #5eb5f7;
     --accent: #3e88f7;
     --separator: rgba(255, 255, 255, 0.1);
+  }
+
+  :root {
+    --winter-red: #e0635f;
+    --winter-pine: #449a70;
+    --winter-gold: #f2be63;
+    --winter-fluff: #eef4fc;
+    --winter-snow: rgba(232, 243, 255, 0.72);
+    --winter-cap: rgba(235, 244, 255, 0.88);
+    --winter-cap-shadow: rgba(0, 0, 0, 0.28);
   }
 }
 
@@ -109,7 +131,7 @@ h2 {
 .screen {
   max-width: 560px;
   margin: 0 auto;
-  padding: calc(var(--safe-top) + 12px) var(--side) calc(var(--safe-bottom-device) + 108px);
+  padding: calc(var(--safe-top) + 24px) var(--side) calc(var(--safe-bottom-device) + 108px);
   display: flex;
   flex-direction: column;
   gap: var(--gap);
@@ -2482,6 +2504,12 @@ textarea.suggest__input {
 .cat .px-whisker { fill: var(--hint); }
 .cat .px-hint { fill: var(--hint); }
 .cat .px-tear { fill: var(--accent); }
+.cat .px-winter-red { fill: var(--winter-red); }
+.cat .px-winter-fluff { fill: var(--winter-fluff); }
+.cat .px-winter-pine { fill: var(--winter-pine); }
+.cat .px-winter-gold { fill: var(--winter-gold); }
+.cat .px-winter-cocoa { fill: var(--winter-cocoa); }
+.cat .px-winter-snow { fill: var(--winter-snow); }
 
 /* Все движения — целыми пикселями спрайта и через steps(), чтобы сохранить ощущение 8-бит */
 .cat__tail {
@@ -2820,4 +2848,316 @@ textarea.suggest__input {
 
   .chase { margin: 0 auto; }
   .run__frame--b { opacity: 0; }
+}
+
+/* ---------- Новогодняя тема: гирлянда, лёгкий снег, припорошенные акценты ---------- */
+
+.winter-garland {
+  position: fixed;
+  top: var(--safe-top);
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.winter-garland__svg {
+  width: 100%;
+  max-width: 560px;
+  height: 30px;
+  display: block;
+}
+
+.winter-garland__wire {
+  stroke: var(--hint);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0.32;
+}
+
+.winter-garland__cap {
+  fill: var(--hint);
+  opacity: 0.55;
+}
+
+.winter-garland__bulb--gold { color: var(--winter-gold); }
+.winter-garland__bulb--cream { color: var(--winter-cream); }
+.winter-garland__bulb--red { color: var(--winter-red); }
+.winter-garland__bulb--pine { color: var(--winter-pine); }
+
+.winter-garland__dot {
+  fill: currentColor;
+  opacity: 0.92;
+}
+
+.winter-garland__glow {
+  fill: currentColor;
+  opacity: 0.22;
+}
+
+.winter-garland__bulb--a {
+  animation: winter-twinkle 3.8s ease-in-out infinite;
+}
+
+.winter-garland__bulb--b {
+  animation: winter-twinkle 3.8s ease-in-out -1.9s infinite;
+}
+
+@keyframes winter-twinkle {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+/* Едва заметный снег: чистый CSS, только GPU-композитинг translate3d */
+.winter-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.winter-snow__flake {
+  position: absolute;
+  top: -8px;
+  border-radius: 50%;
+  background: var(--winter-snow);
+  opacity: var(--flake-opacity, 0.3);
+  will-change: transform;
+  animation: winter-fall linear infinite;
+}
+
+@keyframes winter-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(var(--flake-drift, 12px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(0, calc(100vh + 16px), 0);
+  }
+}
+
+/* Аккуратные «шапочки» снега на ключевых карточках */
+.streak::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 16px;
+  width: 68px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 2;
+  background: var(--winter-cap);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 12'%3E%3Cpath d='M2 5C9 1 18 0 28 2c8 1.5 14-2 23-1 7 .8 12 2.4 15 5 1.2 1 .8 2.8-.6 3.1-3.2.7-5.3-1.4-8.4-1.2-3.4.2-4.8 3.2-8.4 3-3.6-.2-5.4-3-9.2-2.8-3.8.2-6 2.8-10.2 2.7-4.2-.1-6.2-2.6-10.4-2.5-3.8.1-5.8 2.2-9.6 1.8C5.6 9.6 3.8 7.6 1.6 7.4.3 7.3.4 5.9 2 5z'/%3E%3C/svg%3E") no-repeat center / contain;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 12'%3E%3Cpath d='M2 5C9 1 18 0 28 2c8 1.5 14-2 23-1 7 .8 12 2.4 15 5 1.2 1 .8 2.8-.6 3.1-3.2.7-5.3-1.4-8.4-1.2-3.4.2-4.8 3.2-8.4 3-3.6-.2-5.4-3-9.2-2.8-3.8.2-6 2.8-10.2 2.7-4.2-.1-6.2-2.6-10.4-2.5-3.8.1-5.8 2.2-9.6 1.8C5.6 9.6 3.8 7.6 1.6 7.4.3 7.3.4 5.9 2 5z'/%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 1.5px 1px var(--winter-cap-shadow));
+}
+
+.hello__bubble::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 14px;
+  width: 44px;
+  height: 9px;
+  pointer-events: none;
+  background: var(--winter-cap);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 9'%3E%3Cpath d='M1.5 4C7 .8 15 .2 23 1.6c6 1 11-1 17 1.4 1.6.7 2.4 2 1.8 3-.7 1.2-2.8.8-4.7 1-2.6.2-4 1.9-7 1.8-3-.1-4.8-1.9-8-1.8-3.2.1-5 1.9-8.2 1.8-3-.1-4.6-1.7-7.8-1.6-2 .1-3.5 1-4.6.4-.9-.5-.9-2.8 0-3.6z'/%3E%3C/svg%3E") no-repeat center / contain;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 9'%3E%3Cpath d='M1.5 4C7 .8 15 .2 23 1.6c6 1 11-1 17 1.4 1.6.7 2.4 2 1.8 3-.7 1.2-2.8.8-4.7 1-2.6.2-4 1.9-7 1.8-3-.1-4.8-1.9-8-1.8-3.2.1-5 1.9-8.2 1.8-3-.1-4.6-1.7-7.8-1.6-2 .1-3.5 1-4.6.4-.9-.5-.9-2.8 0-3.6z'/%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 1px 1px var(--winter-cap-shadow));
+}
+
+.streak,
+.hello__bubble {
+  box-shadow: inset 0 1px 0 var(--winter-frost);
+}
+
+/* Мелкие снежные «присыпки», будто чуть намело сверху по интерфейсу */
+.first-run,
+.first-run .button--primary,
+.continue,
+.review,
+.stats__tile:nth-child(2),
+.track:nth-child(3n + 1),
+.tabbar__pill {
+  position: relative;
+}
+
+.first-run::before,
+.first-run .button--primary::before,
+.continue::before,
+.review::before,
+.stats__tile:nth-child(2)::before,
+.track:nth-child(3n + 1)::before,
+.tabbar__pill::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  pointer-events: none;
+  background: var(--winter-cap);
+  opacity: 0.92;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 7'%3E%3Cpath d='M1 3.6C6 .8 12 .2 18.5 1.3c5 .8 9.5-.8 14.5 1.4 1.3.6 2 1.7 1.3 2.5-.8.9-2.8.4-4.7.6-2.4.2-3.8 1.2-6.6 1.1-2.8-.1-4.6-1.2-7.6-1.1-3 .1-4.8 1.2-7.8 1.1-2.4-.1-4-1.1-6.2-1-.9 0-1.4-1.5-.4-2.3z'/%3E%3C/svg%3E") no-repeat center / contain;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 7'%3E%3Cpath d='M1 3.6C6 .8 12 .2 18.5 1.3c5 .8 9.5-.8 14.5 1.4 1.3.6 2 1.7 1.3 2.5-.8.9-2.8.4-4.7.6-2.4.2-3.8 1.2-6.6 1.1-2.8-.1-4.6-1.2-7.6-1.1-3 .1-4.8 1.2-7.8 1.1-2.4-.1-4-1.1-6.2-1-.9 0-1.4-1.5-.4-2.3z'/%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 1px 1px var(--winter-cap-shadow));
+}
+
+.first-run::before {
+  left: 22px;
+  width: 34px;
+  height: 6px;
+}
+
+.first-run .button--primary::before {
+  right: 16px;
+  width: 26px;
+  height: 5px;
+}
+
+.continue::before {
+  right: 20px;
+  width: 30px;
+  height: 6px;
+}
+
+.review::before {
+  left: 18px;
+  width: 28px;
+  height: 6px;
+}
+
+.stats__tile:nth-child(2)::before {
+  right: 12px;
+  width: 22px;
+  height: 5px;
+}
+
+.track:nth-child(3n + 1):not(.continue)::before {
+  left: 20px;
+  width: 30px;
+  height: 6px;
+}
+
+.tabbar__pill::before {
+  right: 28px;
+  width: 24px;
+  height: 5px;
+}
+
+.author__support-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  transition: transform 0.14s ease;
+}
+
+.author__support-btn:active {
+  transform: scale(0.97);
+}
+
+.author__credit {
+  margin-top: 10px;
+}
+
+.support-tree {
+  flex: none;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.support-tree .px-winter-pine { fill: var(--winter-pine); }
+.support-tree .px-winter-red { fill: var(--winter-red); }
+.support-tree .px-winter-gold { fill: var(--winter-gold); }
+.support-tree .px-winter-cocoa { fill: var(--winter-cocoa); }
+.support-tree .px-winter-fluff { fill: var(--winter-fluff); }
+.support-tree .px-winter-snow { fill: var(--winter-snow); }
+
+/* Небольшие стеклянные полупрозрачные сосульки снизу блока «Статистика» */
+.stats {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.stats::before,
+.stats::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.stats::before {
+  left: 22px;
+  bottom: -19px;
+  width: 64px;
+  height: 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 20'%3E%3Cdefs%3E%3ClinearGradient id='ice' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e8f5ff' stop-opacity='.68'/%3E%3Cstop offset='55%25' stop-color='%23b5ddff' stop-opacity='.42'/%3E%3Cstop offset='100%25' stop-color='%23d8eeff' stop-opacity='.22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23ice)' d='M2 0h58c-5 .6-8.5 1.8-10.2 6.8-.9 2.8-1.5 5.6-2.3 5.8-.8-.2-1.4-3-2.3-5.8C43.6 2.2 40.5 1 36.5 1c-3.8 0-6.2 1.8-7.5 7.5-1 4.5-1.7 9.8-2.8 10.3-1.1-.5-1.8-5.8-2.8-10.3C22.1 2.8 19.6 1 16.5 1c-2.6 0-4.4 1.4-5.4 5.2-.7 2.4-1.2 4.8-2 5-.8-.2-1.3-2.6-2-5C6 2.2 4.2.8 2 0Z'/%3E%3Cpath fill='none' stroke='%23ffffff' stroke-opacity='.52' stroke-width='.9' stroke-linecap='round' d='M8.7 2.5c.3 2 .5 4.2.5 5.6M25.3 2.5c.4 3.5.7 8 .7 11.2M46.8 2.4c.3 2.2.5 4.8.5 6.6'/%3E%3C/svg%3E");
+}
+
+.stats::after {
+  right: 24px;
+  bottom: -16px;
+  width: 40px;
+  height: 17px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 17'%3E%3Cdefs%3E%3ClinearGradient id='ice' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e8f5ff' stop-opacity='.68'/%3E%3Cstop offset='55%25' stop-color='%23b5ddff' stop-opacity='.42'/%3E%3Cstop offset='100%25' stop-color='%23d8eeff' stop-opacity='.22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23ice)' d='M2 0h36c-3.6.7-5.8 2-7 6-.7 2.2-1.2 4.2-1.9 4.4-.7-.2-1.2-2.2-1.9-4.4-1.2-3.6-3.2-4.9-6-4.9-3.1 0-5 1.8-6.1 6.8-.8 3.6-1.4 7.7-2.3 8.1-.9-.4-1.5-4.5-2.3-8.1C9.4 2.8 7 1 2 0Z'/%3E%3Cpath fill='none' stroke='%23ffffff' stroke-opacity='.52' stroke-width='.9' stroke-linecap='round' d='M12.1 2.4c.3 3 .6 6.6.6 9.2M28.5 2.4c.2 1.8.4 3.8.4 5.2'/%3E%3C/svg%3E");
+}
+
+.tabbar__pill {
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.12),
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 color-mix(in srgb, var(--winter-cap) 65%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+/* 8-битные микро-анимации зимних образов Кегля */
+.cat__steam {
+  animation: cat-steam 1.8s steps(1) infinite;
+}
+
+.cat__lights--a {
+  animation: cat-lights 2.4s steps(1) infinite;
+}
+
+.cat__lights--b {
+  animation: cat-lights 2.4s steps(1) -1.2s infinite;
+}
+
+.cat__snowflakes {
+  animation: cat-snowflakes 2.2s steps(1) infinite;
+}
+
+@keyframes cat-steam {
+  50% { transform: translateY(-1px); opacity: 0.45; }
+}
+
+@keyframes cat-lights {
+  50% { opacity: 0.45; }
+}
+
+@keyframes cat-snowflakes {
+  50% { transform: translateY(1px); opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-snow {
+    display: none;
+  }
+
+  .winter-garland__bulb--a,
+  .winter-garland__bulb--b,
+  .cat__steam,
+  .cat__lights--a,
+  .cat__lights--b,
+  .cat__snowflakes {
+    animation: none;
+  }
 }

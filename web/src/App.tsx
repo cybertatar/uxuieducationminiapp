@@ -5,6 +5,7 @@ import { api } from './api';
 import { Cat } from './Cat';
 import { ErrorBoundary } from './ErrorBoundary';
 import { OverscrollCat } from './OverscrollCat';
+import { WinterDecor } from './WinterDecor';
 import { Home, learnSections, type HomeTab, type SectionFilter } from './screens/Home';
 import { LearnTrack } from './screens/LearnTrack';
 import { Lesson } from './screens/Lesson';
@@ -139,6 +140,7 @@ export function App() {
   if (error && !profile) {
     return (
       <main className="screen screen--center">
+        <WinterDecor />
         <div className="empty">
           <Cat mood="sleep" size={96} />
           <p>Не вышло загрузить тренажёр. Проверь интернет и попробуй ещё раз.</p>
@@ -152,6 +154,7 @@ export function App() {
 
   return (
     <ErrorBoundary onReset={goHome}>
+      <WinterDecor />
       {renderScreen()}
       {offerSupport && screen.name === 'home' && profile && (
         <SupportOffer

@@ -11,6 +11,7 @@ import { SectionPager } from '../SectionPager';
 import { StudyLinks } from '../StudyLinks';
 import { SuggestCard } from '../SuggestCard';
 import { APP_VERSION } from '../version';
+import { SupportTree } from '../WinterDecor';
 import { Wireframe } from '../Wireframe';
 
 export type HomeTab = 'progress' | 'tracks' | 'learn';
@@ -140,14 +141,17 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
       {profile.weakTopics.length > 0 && <Reading topics={profile.weakTopics} onLesson={onLesson} />}
 
       <footer className="author">
-        Автор —{' '}
-        <button className="link" onClick={() => openTelegramLink(AUTHOR_URL)}>
-          Daniil Tyncherov
-        </button>
         {/* Донаты — только здесь, в подписи: без баннеров и просьб посреди занятий */}
         <div className="author__support">
-          <button className="link" onClick={onSupport}>
-            {profile.supporter ? 'Спасибо за поддержку ⭐' : 'Поддержать проект ⭐'}
+          <button className="link author__support-btn" onClick={onSupport}>
+            <SupportTree />
+            <span>{profile.supporter ? 'Спасибо за поддержку ⭐' : 'Поддержать проект ⭐'}</span>
+          </button>
+        </div>
+        <div className="author__credit">
+          Автор —{' '}
+          <button className="link" onClick={() => openTelegramLink(AUTHOR_URL)}>
+            Daniil Tyncherov
           </button>
         </div>
         <div className="author__version">
