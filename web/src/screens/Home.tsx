@@ -92,10 +92,10 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
             </div>
             <div className="hint">
               {streak.todayDone
-                ? 'Сегодня засчитано. Возвращайся завтра!'
+                ? 'Сегодня в зачёте — увидимся завтра!'
                 : streak.current > 0
-                  ? 'Пройди сессию сегодня, чтобы не потерять стрик'
-                  : 'Пройди первую сессию и начни стрик'}
+                  ? 'Пройди один тест сегодня, чтобы стрик не сгорел'
+                  : 'Пройди первый тест — и пойдёт стрик'}
             </div>
           </div>
           <span className="streak__more" aria-hidden>
@@ -218,7 +218,7 @@ function FirstRun({ starting, onStart, onTab }: Pick<Props, 'starting' | 'onStar
         ))}
       </span>
       <h2 className="first-run__title">Начни с разминки</h2>
-      <p className="hint">10 вопросов из UX, гайдлайнов и Figma. По ответам покажу, какие темы стоит подтянуть. Это займёт около 5 минут.</p>
+      <p className="hint">10 коротких вопросов по UX, гайдлайнам и Figma — минут на пять. После них подскажу, с чего лучше начать.</p>
       <button className="button button--primary" disabled={starting} onClick={() => onStart({ mode: 'warmup' })}>
         Начать
       </button>
@@ -229,7 +229,7 @@ function FirstRun({ starting, onStart, onTab }: Pick<Props, 'starting' | 'onStar
           window.scrollTo({ top: 0 });
         }}
       >
-        Выбрать тему самому
+        Выбрать тему из списка
       </button>
     </section>
   );
@@ -453,7 +453,7 @@ function Reading({ topics, onLesson }: { topics: Profile['weakTopics'] } & Pick<
   return (
     <>
       <h2 className="section-title">Что почитать</h2>
-      <p className="hint section-hint">Уроки и статьи по темам, в которых у тебя больше всего ошибок.</p>
+      <p className="hint section-hint">Уроки и статьи по темам, где чаще попадались ошибки.</p>
       <div className="mistakes">
         {topics.map((t) => (
           <div key={`${t.track}|${t.topic}`} className="card mistake">
@@ -529,9 +529,9 @@ function TabBar({ tab, onTab }: Pick<Props, 'tab' | 'onTab'>) {
 /** Что говорит кот на главной — по ситуации */
 function catLine(p: Profile): [CatMood, string] {
   const name = p.firstName ? `, ${p.firstName}` : '';
-  if (p.streak.todayDone) return ['happy', `Сегодня всё засчитано${name}! Можно ещё — для удовольствия.`];
+  if (p.streak.todayDone) return ['happy', `На сегодня всё готово${name}! Если есть настроение — можем порешать ещё.`];
   if (p.reviewDue > 0) return ['idle', `Есть ${p.reviewDue} ${questionsWord(p.reviewDue)} на повторение. Разберём?`];
-  if (p.streak.current > 0) return ['idle', `Стрик ${p.streak.current} ${days(p.streak.current)} — не дай ему сгореть!`];
+  if (p.streak.current > 0) return ['idle', `Уже ${p.streak.current} ${days(p.streak.current)} подряд — не дадим стрику сгореть!`];
   return ['idle', `Мяу${name}! Я ${CAT_NAME}. Пройдём 10 вопросов?`];
 }
 

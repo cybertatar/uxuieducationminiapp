@@ -45,8 +45,8 @@ interface Props {
 function headline(ratio: number): { mood: CatMood; text: string } {
   if (ratio === 1) return { mood: 'celebrate', text: 'Без единой ошибки!' };
   if (ratio >= 0.8) return { mood: 'celebrate', text: 'Отличный результат' };
-  if (ratio >= 0.5) return { mood: 'happy', text: 'Хороший результат' };
-  return { mood: 'sad', text: 'Есть над чем поработать' };
+  if (ratio >= 0.5) return { mood: 'happy', text: 'Неплохо!' };
+  return { mood: 'sad', text: 'Есть что подтянуть' };
 }
 
 /** Подпись к карточке результата: тема, урок или тип сессии */
@@ -121,7 +121,7 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
               {shownStreak} {days(shownStreak)} подряд{streak.extended ? '!' : ''}
             </b>
             <br />
-            <span className="hint">{streak.extended ? 'Сегодняшний день засчитан' : 'Сегодня уже засчитано — возвращайся завтра'}</span>
+            <span className="hint">{streak.extended ? 'День в копилке!' : 'Сегодня уже в зачёте — приходи завтра'}</span>
           </span>
         </div>
       )}
@@ -133,8 +133,8 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
           <b>Разминка пройдена</b>
           <span className="hint">
             {warmup.track
-              ? `Больше всего ошибок — в теме «${trackById.get(warmup.track)!.title}». Её и стоит подтянуть первой.`
-              : `Ни одной ошибки — слабых мест разминка не нашла. Выбери любую из ${tracks.length} тем, чтобы копнуть глубже.`}
+              ? `Чаще всего ошибки были в теме «${trackById.get(warmup.track)!.title}» — давай начнём с неё.`
+              : `Ни одной ошибки! Выбирай любую из ${tracks.length} тем — и поехали глубже.`}
           </span>
         </div>
       )}
@@ -242,7 +242,7 @@ function ReminderOffer({ profile, onProfile, onSettings }: { profile: Profile; o
     return (
       <div className="card offer" role="status">
         <b>🔔 Готово, напомню в {s.reminderTime}</b>
-        <span className="hint">Только если в этот день ещё не было занятия.</span>
+        <span className="hint">Напишу, только если за день ещё не было теста.</span>
         <button className="link" onClick={onSettings}>
           Время и вопрос дня — в настройках
         </button>
@@ -255,7 +255,7 @@ function ReminderOffer({ profile, onProfile, onSettings }: { profile: Profile; o
       <b>🔔 Напомнить, если забудешь?</b>
       <span className="hint">
         {state === 'denied'
-          ? 'Без разрешения бот не сможет писать. Нажми ещё раз и разреши — или открой бота и нажми «Старт».'
+          ? 'Чтобы бот мог писать, нужно разрешение. Нажми «Напоминать» ещё раз и разреши — или просто нажми «Старт» в чате с ботом.'
           : `Пришлю сообщение в ${s.reminderTime}, только если стрик под угрозой.`}
       </span>
       <div className="offer__actions">

@@ -82,7 +82,7 @@ export function Suggest({ track, onBack }: Props) {
   const duplicate = new Set(options).size !== options.length;
   const source = normalizeSource(draft.source);
   const badSource = draft.source.trim() !== '' && !source;
-  const tooShort = (s: string, min: number) => (len(s) < min ? `Нужно хотя бы ${min} символов, сейчас ${len(s)}.` : null);
+  const tooShort = (s: string, min: number) => (len(s) < min ? `Коротковато — нужно хотя бы ${min} символов (сейчас ${len(s)}).` : null);
   // Повторы и неверная ссылка видны сразу, а пустые поля — только после попытки отправить: не ругаем форму, которую ещё заполняют
   const problems = {
     track: checked && draft.track === '' ? 'Выбери тему.' : null,
@@ -133,9 +133,9 @@ export function Suggest({ track, onBack }: Props) {
       haptic.error();
       setError(
         err instanceof ApiError && err.status === 429
-          ? 'Сегодня уже отправлено 5 вопросов. Следующий можно будет прислать завтра.'
+          ? 'На сегодня лимит — 5 вопросов. Присылай ещё завтра!'
           : err instanceof ApiError && err.status === 400
-            ? 'Что-то не так с полями. Проверь их и попробуй ещё раз.'
+            ? 'Какое-то поле заполнено не так — проверь форму и попробуй ещё раз.'
             : 'Не получилось отправить. Проверь интернет и попробуй ещё раз.',
       );
     } finally {
@@ -154,7 +154,7 @@ export function Suggest({ track, onBack }: Props) {
         <BackButton onClick={onBack} />
         <Cat mood="celebrate" size={96} />
         <h1 className="suggest-done__title">Вопрос отправлен!</h1>
-        <p className="hint suggest-done__text">Автор прочитает его и напишет в чат с ботом, когда решит, войдёт ли вопрос в тренажёр.</p>
+        <p className="hint suggest-done__text">Вопрос ушёл автору! Он посмотрит его и напишет в бот, как только примет решение.</p>
         <MainButton text="Готово" onClick={onBack} secondary={{ text: 'Ещё вопрос', onClick: again }} />
       </main>
     );

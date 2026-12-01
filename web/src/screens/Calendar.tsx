@@ -171,11 +171,11 @@ function MonthCard({ data }: { data: HistoryResponse }) {
         {selected ? (
           <>
             <b>{longDate(selected)}</b>
-            {pick?.active ? ' · день засчитан' : ' · без занятий'}
+            {pick?.active ? ' · в зачёте' : ' · без занятий'}
             {pick?.answers ? ` · ${pick.answers} ${answersWord(pick.answers)}, ${percent(pick.correct / pick.answers)} верных` : ''}
           </>
         ) : total.activeDays === 0 && total.answers === 0 ? (
-          'В этом месяце занятий не было'
+          'В этом месяце пока тихо'
         ) : (
           <>
             <b>

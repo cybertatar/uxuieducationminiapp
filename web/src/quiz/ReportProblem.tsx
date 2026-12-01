@@ -58,7 +58,7 @@ export function ReportProblem({ q, answer, context, onClose, onSent }: Props) {
       haptic.error();
       setError(
         err instanceof ApiError && err.status === 429
-          ? 'Сегодня уже отправлено много сообщений. Попробуй завтра.'
+          ? 'На сегодня лимит сообщений исчерпан — попробуй завтра.'
           : 'Не получилось отправить. Проверь интернет и попробуй ещё раз.',
       );
     } finally {
@@ -72,7 +72,7 @@ export function ReportProblem({ q, answer, context, onClose, onSent }: Props) {
         <BackButton onClick={onClose} />
         <Cat mood="happy" size={96} />
         <h1 className="report-done__title">Спасибо!</h1>
-        <p className="hint report-done__text">Автор получит сообщение вместе с данными о вопросе и разберётся.</p>
+        <p className="hint report-done__text">Сообщение ушло автору — он посмотрит вопрос и всё проверит.</p>
         <MainButton text="Вернуться к вопросу" onClick={onClose} />
       </main>
     );

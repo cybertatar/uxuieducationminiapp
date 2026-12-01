@@ -86,7 +86,7 @@ export function Quiz({ session, questionIds, streakCounted, onExit, onFinish }: 
   const exit = async () => {
     const started = results.length > 0 || answer !== null;
     if (started && !streakCounted) {
-      const ok = await confirmDialog('Выйти из сессии? Ответы сохранятся, но день засчитается в стрик, только если дойти до конца.');
+      const ok = await confirmDialog('Выйти из теста? Ответы сохранятся, но для стрика нужно дойти до конца.');
       if (!ok) return;
     }
     onExit();

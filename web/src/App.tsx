@@ -141,7 +141,7 @@ export function App() {
       <main className="screen screen--center">
         <div className="empty">
           <Cat mood="sleep" size={96} />
-          <p>Не получилось загрузиться. Проверь интернет и попробуй ещё раз.</p>
+          <p>Не вышло загрузить тренажёр. Проверь интернет и попробуй ещё раз.</p>
           <button className="button button--secondary" onClick={refresh}>
             Повторить
           </button>

@@ -187,7 +187,7 @@ export function OrderAnswers({ q, checked, onAnswer }: Props<OrderQuestion>) {
   return (
     <div className="options">
       <p className="hint answers__hint">
-        {checked ? 'Справа — правильное место, если ты поставил иначе' : 'Нажимай по порядку: первый, второй, третий… Повторный тап снимает номер'}
+        {checked ? 'Справа — верный номер, если порядок не совпал' : 'Нажимай по порядку: 1, 2, 3… Ещё один тап снимет номер'}
       </p>
       {order.map((orig) => {
         const n = picks.indexOf(orig);
@@ -228,7 +228,7 @@ export function MultiAnswers({ q, checked, onAnswer }: Props<MultiQuestion>) {
 
   return (
     <>
-      <p className="hint answers__hint">{checked ? 'Пунктиром — верные варианты, которые ты не отметил' : 'Отметь все подходящие варианты'}</p>
+      <p className="hint answers__hint">{checked ? 'Пунктиром — верные варианты, которые остались без галочки' : 'Отметь все подходящие варианты'}</p>
       <div className={q.images ? 'image-options' : 'options'} role="group">
         {order.map((orig, i) => {
           const state = stateOf(orig);
@@ -288,9 +288,9 @@ export function SpotAnswer({ q, checked, onAnswer }: Props<SpotQuestion>) {
   const hint = checked
     ? missed
       ? 'Верные места обведены, пунктиром — пропущенные'
-      : 'Всё отмечено верно'
+      : 'Все проблемы найдены!'
     : marks.length === zones.length
-      ? 'Все метки стоят. Тап по метке снимает её'
+      ? 'Все метки на месте. Тап по метке уберёт её'
       : `👆 Тапни на каждое место: отмечено ${marks.length} из ${zones.length}`;
 
   return (

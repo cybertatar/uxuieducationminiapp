@@ -29,7 +29,7 @@ export class ErrorBoundary extends Component<Props, { error: Error | null }> {
       <main className="screen screen--center">
         <div className="empty">
           <Cat mood="sad" size={96} />
-          <p>Что-то сломалось. Пришли скриншот автору, а пока вернись на главную.</p>
+          <p>Упс, что-то пошло не так. Если не сложно, пришли скриншот автору — а пока можно вернуться на главную.</p>
           <pre className="error-details">{`${error.name}: ${error.message}\n${navigator.userAgent}`}</pre>
           <button
             className="button button--secondary"

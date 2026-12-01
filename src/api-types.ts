@@ -94,7 +94,7 @@ export interface ShareResponse {
 
 /** Что не так с вопросом: ключ хранится в reports.reason, подпись видна в приложении и в сообщении автору. */
 export const REPORT_REASONS = {
-  answer: 'Неверный правильный ответ',
+  answer: 'Ошибка в правильном ответе',
   unclear: 'Непонятный вопрос или варианты',
   image: 'Ошибка в картинке',
   outdated: 'Устарело',
