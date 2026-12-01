@@ -4040,7 +4040,8 @@ textarea.suggest__input {
 .search-tab__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  row-gap: 12px;
+  column-gap: 8px;
 }
 
 .search-tab__chip {
