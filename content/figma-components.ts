@@ -1157,4 +1157,31 @@ export const figmaComponentsQuestions: Question[] = [
       'Библиотеку можно опубликовать для команды, для всей организации, а на Enterprise — для рабочего пространства. Так общие компоненты видят все, а частные — только те, кому они нужны. Если доступ к файлу слишком узкий, Figma предложит его расширить.',
     links: [L.publish],
   },
+  {
+    id: 'fc-073',
+    track: 'figma-components',
+    kind: 'image-choice',
+    topic: 'Слоты',
+    text: 'В модальное окно нужно вставить нестандартную форму. Какой подход сохранит связь с дизайн-системой?',
+    options: ['fg-slot-good', 'fg-slot-bad'],
+    correct: 0,
+    summary: 'Слот (Instance swap) даёт подставить свой контент, не отрывая модалку от библиотеки.',
+    explanation:
+      'После Detach instance экземпляр превращается в обычный фрейм и перестаёт получать обновления отступов, скруглений и кнопок. Слот оставляет каркас компонента живым и обновляемым.',
+    links: [{ title: 'Figma Help: Create and use component properties', url: 'https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties' }],
+  },
+  {
+    id: 'fc-074',
+    track: 'figma-components',
+    kind: 'multi',
+    images: true,
+    topic: 'Вложенные компоненты',
+    text: 'На каких макетах показаны правильные практики работы в Figma? Отметь все.',
+    options: ['fg-slot-good', 'fg-var-alias-bad', 'fg-ignore-al-good', 'fg-slot-bad'],
+    correct: [0, 2],
+    summary: 'Слоты вместо Detach и Ignore auto layout для парящего бейджа — чистые приёмы.',
+    explanation:
+      'Жёсткий HEX ломает переключение тем, а Detach разрывает связь с библиотекой. Слоты и Ignore auto layout сохраняют гибкость макета без разрушения структуры.',
+    links: [{ title: 'Figma Help: Guide to components', url: 'https://help.figma.com/hc/en-us/articles/360038662654-Guide-to-components-in-Figma' }],
+  },
 ];

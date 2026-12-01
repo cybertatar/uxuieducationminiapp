@@ -809,4 +809,34 @@ export const figmaVariablesQuestions: Question[] = [
       'Действия выполняются по порядку: Set variable count to count + 1, затем Navigate to «Корзина». Conditional позволяет ветвить: например, если count == 0, показать подсказку вместо перехода.',
     links: [L.inPrototypes],
   },
+  {
+    id: 'fv-055',
+    track: 'figma-variables',
+    kind: 'image-choice',
+    topic: 'Алиасы и коллекции',
+    text: 'Какая настройка заливки кнопки позволит переключать светлую и тёмную тему в один клик?',
+    options: ['fg-var-alias-good', 'fg-var-alias-bad'],
+    correct: 0,
+    summary: 'Семантическая переменная-алиас подтягивает нужный цвет при смене режима (Mode).',
+    explanation:
+      'Жёсткий HEX-код не знает про режимы коллекции: для тёмной темы придётся перекрашивать каждый слой вручную. Семантический алиас bg/brand-primary ссылается на разные примитивы в Light и Dark.',
+    links: [{ title: 'Figma Help: Guide to variables', url: 'https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma' }],
+  },
+  {
+    id: 'fv-056',
+    track: 'figma-variables',
+    kind: 'order',
+    topic: 'Алиасы и коллекции',
+    text: 'Расставь уровни переменных в правильной цепочке наследования от базовой палитры к UI.',
+    items: [
+      'Примитив (Primitive): blue/600 = #2563EB',
+      'Семантический токен (Semantic): bg/brand-primary → blue/600',
+      'Компонентный токен (Component): button/primary/bg → bg/brand-primary',
+      'Свойство Fill у экземпляра кнопки на экране',
+    ],
+    summary: 'Примитив → семантика → компонентный токен → конкретный слой на экране.',
+    explanation:
+      'Такая цепочка позволяет менять бренд-цвет или тему в одном месте, не перерывая сотни компонентов и экранов.',
+    links: [{ title: 'Figma Help: Overview of variables, collections, and modes', url: 'https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes' }],
+  },
 ];

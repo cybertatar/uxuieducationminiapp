@@ -763,4 +763,34 @@ export const figmaPrototypingQuestions: Question[] = [
       'Видео доступно на тарифах Professional, Education, Organization, Government и Enterprise. В прототипе его можно запускать, ставить на паузу, включать звук и перематывать, а также настроить автозапуск и повтор.',
     links: [L.video],
   },
+  {
+    id: 'pr-054',
+    track: 'figma-prototyping',
+    kind: 'spot',
+    topic: 'Анимации и Smart animate',
+    image: 'fg-proto-spot',
+    zones: ['orphan', 'rename', 'overlay'],
+    text: 'Найди 3 ошибки в схеме прототипа Figma.',
+    summary: 'Экран без входа и Flow, несовпадающие имена слоёв в Smart animate и оверлей без закрытия.',
+    explanation:
+      'На экран без входящей стрелки и без Flow starting point невозможно попасть; Smart animate работает только между слоями с одинаковыми именами; оверлей без Close on click outside и кнопки закрытия превращается в тупик.',
+    links: [{ title: 'Figma Help: Guide to prototyping', url: 'https://help.figma.com/hc/en-us/articles/360040314193-Guide-to-prototyping-in-Figma' }],
+  },
+  {
+    id: 'pr-055',
+    track: 'figma-prototyping',
+    kind: 'order',
+    topic: 'Оверлеи',
+    text: 'Расставь шаги настройки удобного оверлея фильтров в прототипе Figma.',
+    items: [
+      'Выделить кнопку «Фильтры» и выбрать действие Open overlay',
+      'Задать положение оверлея (например, Bottom center) и анимацию Move in',
+      'Включить Add background behind overlay (затемнение фона)',
+      'Включить Close when clicking outside, чтобы шторку можно было легко закрыть',
+    ],
+    summary: 'Open overlay → позиция и анимация → затемнение фона → закрытие по клику снаружи.',
+    explanation:
+      'Без затемнения оверлей сливается с экраном, а без Close when clicking outside и кнопки закрытия пользователь застревает на тестовой сессии.',
+    links: [{ title: 'Figma Help: Create overlays in prototypes', url: 'https://help.figma.com/hc/en-us/articles/360039818254-Create-overlays-in-your-prototypes' }],
+  },
 ];

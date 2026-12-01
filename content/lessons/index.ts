@@ -1,4 +1,6 @@
 import type { Lesson, LessonBlock, TrackId } from '../types';
+import { aiUxLessons } from './ai-ux';
+import { darkPatternsLessons } from './dark-patterns';
 import { designSystemsLessons } from './design-systems';
 import { figmaAutoLayoutLessons } from './figma-auto-layout';
 import { figmaComponentsLessons } from './figma-components';
@@ -8,6 +10,7 @@ import { figmaVariablesLessons } from './figma-variables';
 import { heuristicsLessons } from './heuristics';
 import { higLessons } from './hig';
 import { materialLessons } from './material';
+import { uiPatternsLessons } from './ui-patterns';
 import { uxLawsLessons } from './ux-laws';
 import { usabilityTestingLessons } from './usability-testing';
 import { uxWritingLessons } from './ux-writing';
@@ -15,7 +18,25 @@ import { visualDesignLessons } from './visual-design';
 import { wcagLessons } from './wcag';
 
 /** Уроки «Учебника». Внутри трека — в порядке изучения: от общего к частному. */
-export const lessons: Lesson[] = [...heuristicsLessons, ...uxLawsLessons, ...uxWritingLessons, ...usabilityTestingLessons, ...visualDesignLessons, ...higLessons, ...materialLessons, ...wcagLessons, ...figmaComponentsLessons, ...figmaPropsLessons, ...figmaAutoLayoutLessons, ...figmaVariablesLessons, ...figmaPrototypingLessons, ...designSystemsLessons];
+export const lessons: Lesson[] = [
+  ...heuristicsLessons,
+  ...uxLawsLessons,
+  ...uxWritingLessons,
+  ...usabilityTestingLessons,
+  ...visualDesignLessons,
+  ...darkPatternsLessons,
+  ...uiPatternsLessons,
+  ...aiUxLessons,
+  ...higLessons,
+  ...materialLessons,
+  ...wcagLessons,
+  ...figmaComponentsLessons,
+  ...figmaPropsLessons,
+  ...figmaAutoLayoutLessons,
+  ...figmaVariablesLessons,
+  ...figmaPrototypingLessons,
+  ...designSystemsLessons,
+];
 
 export const lessonById = new Map(lessons.map((l) => [l.id, l]));
 

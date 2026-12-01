@@ -974,4 +974,34 @@ export const figmaAutoLayoutQuestions: Question[] = [
       'Fill-дети в горизонтальном автолейауте делят свободное место между собой. С Hug каждая вкладка размером со свою подпись, а лишнее место остаётся справа. Чтобы вкладки не становились слишком широкими на планшете, им можно добавить max width.',
     links: [L.guide],
   },
+  {
+    id: 'fl-067',
+    track: 'figma-auto-layout',
+    kind: 'image-choice',
+    topic: 'Ignore auto layout',
+    text: 'Нужно прикрепить бейдж «NEW» поверх правого верхнего угла карточки с автолейаутом. Где применено Ignore auto layout?',
+    options: ['fg-ignore-al-good', 'fg-ignore-al-bad'],
+    correct: 0,
+    summary: 'Ignore auto layout выводит бейдж из потока, не сдвигая содержимое карточки.',
+    explanation:
+      'Пока слой участвует в потоке автолейаута, он занимает своё место и сдвигает картинку вниз. Ignore auto layout (бывшее Absolute position) позволяет закрепить бейдж через Constraints поверх угла карточки.',
+    links: [L.guide],
+  },
+  {
+    id: 'fl-068',
+    track: 'figma-auto-layout',
+    topic: 'Ignore auto layout',
+    text: 'Ты включил Ignore auto layout для иконки закрытия в углу карточки, но при растягивании карточки иконка остаётся на старом месте. Что настроить?',
+    options: [
+      'Задать слою Constraints: Right и Top',
+      'Выключить автолейаут у всей карточки',
+      'Перевести иконку в режим Fill container',
+      'Сгруппировать иконку с заголовком',
+    ],
+    correct: 0,
+    summary: 'Для слоя с Ignore auto layout положение при ресайзе задают Constraints.',
+    explanation:
+      'Как только слой выходит из потока автолейаута, для него снова включаются обычные Constraints. Привязка Right + Top держит крестик ровно в правом верхнем углу при любой ширине карточки.',
+    links: [L.guide],
+  },
 ];

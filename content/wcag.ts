@@ -1231,4 +1231,63 @@ export const wcagQuestions: Question[] = [
       'Не все знают сокращения, а скринридер может прочитать их по буквам. Полное название рядом снимает вопрос.',
     links: [L.abbreviations],
   },
+  {
+    id: 'w-081',
+    track: 'wcag',
+    kind: 'image-choice',
+    topic: 'Фокус',
+    text: 'На каком экране пользователь с клавиатуры понимает, какой элемент сейчас активен?',
+    options: ['wcag-focus-good', 'wcag-focus-bad'],
+    correct: 0,
+    summary: 'Видимый контрастный контур фокуса обязателен по критерию WCAG 2.4.7 (Focus Visible).',
+    explanation:
+      'Убирать стандартный контур через outline: none без заметной замены — одна из самых частых ошибок доступности. Без видимого фокуса люди, работающие с клавиатуры, буквально «идут вслепую».',
+    links: [{ title: 'W3C WCAG 2.2: Focus Visible (2.4.7)', url: 'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html' }],
+  },
+  {
+    id: 'w-082',
+    track: 'wcag',
+    kind: 'image-choice',
+    topic: 'Контраст и цвет',
+    text: 'Какой экран статуса серверов доступен для людей с дальтонизмом?',
+    options: ['wcag-color-good', 'wcag-color-bad'],
+    correct: 0,
+    summary: 'Цвет нельзя использовать как единственный способ передать смысл (WCAG 1.4.1).',
+    explanation:
+      'При красно-зелёной слепоте (самом частом типе дальтонизма) обе точки выглядят почти одинаково. Текстовая подпись «Работает / Сбой» или разные иконки делают статус понятным всем.',
+    links: [{ title: 'W3C WCAG 2.2: Use of Color (1.4.1)', url: 'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html' }],
+  },
+  {
+    id: 'w-083',
+    track: 'wcag',
+    kind: 'spot',
+    topic: 'Размеры целей и жесты',
+    image: 'wcag-screen-spot',
+    zones: ['colorOnly', 'tinyTargets', 'badLinks'],
+    text: 'Найди 3 нарушения доступности WCAG на экране заказа.',
+    summary: 'Ошибка только красной рамкой, цели 16×16 px вплотную и бессмысленные ссылки «тут / здесь».',
+    explanation:
+      'Поле с ошибкой обязано иметь текстовое пояснение (1.4.1 / 3.3.1), интерактивные цели по WCAG 2.2 AA должны быть не меньше 24×24 CSS px или иметь достаточный зазор (2.5.8), а текст ссылки должен быть понятен вне контекста (2.4.4).',
+    links: [
+      { title: 'W3C WCAG 2.2: Target Size Minimum (2.5.8)', url: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html' },
+      { title: 'W3C WCAG 2.2: Link Purpose (2.4.4)', url: 'https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html' },
+    ],
+  },
+  {
+    id: 'w-084',
+    track: 'wcag',
+    kind: 'multi',
+    images: true,
+    topic: 'Фокус',
+    text: 'Выбери все экраны, которые соответствуют базовым требованиям WCAG AA.',
+    options: ['wcag-focus-good', 'wcag-color-bad', 'wcag-color-good', 'wcag-focus-bad'],
+    correct: [0, 2],
+    summary: 'Видимый фокус и дублирование цвета текстом соответствуют WCAG 2.2.',
+    explanation:
+      'Скрытый контур фокуса и статус, показанный только цветной точкой, создают жёсткие барьеры для пользователей клавиатуры и людей с особенностями цветовосприятия.',
+    links: [
+      { title: 'W3C WCAG 2.2: Focus Visible', url: 'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html' },
+      { title: 'W3C WCAG 2.2: Use of Color', url: 'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html' },
+    ],
+  },
 ];

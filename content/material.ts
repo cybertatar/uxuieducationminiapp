@@ -1387,4 +1387,47 @@ export const materialQuestions: Question[] = [
       'Человек продолжает с того же места, только видит больше: например, список и письмо рядом. Сброс на главный экран ломает задачу.',
     links: [L.canonical],
   },
+  {
+    id: 'm-096',
+    track: 'material',
+    kind: 'hotspot',
+    topic: 'Кнопки и FAB',
+    image: 'm3-fab-bad',
+    zone: 'secondFab',
+    text: 'Тапни на элемент, который нарушает правила использования FAB в Material Design 3.',
+    summary: 'На экране должна быть только одна главная плавающая кнопка (FAB).',
+    explanation:
+      'FAB (Floating Action Button) символизирует единственное самое важное действие экрана — например, «Создать заметку». Два конкурирующих FAB на одном уровне размывают фокус; поиск лучше перенести в верхний апп-бар.',
+    fix: 'm3-fab-good',
+    links: [{ title: 'Material 3: FAB', url: 'https://m3.material.io/components/floating-action-button/guidelines' }],
+  },
+  {
+    id: 'm-097',
+    track: 'material',
+    kind: 'image-choice',
+    topic: 'Кнопки и FAB',
+    text: 'На каком экране плавающая кнопка действия (FAB) применена по гайдлайнам Material 3?',
+    options: ['m3-fab-good', 'm3-fab-bad'],
+    correct: 0,
+    summary: 'Один FAB справа внизу для главного действия создания — без дублирования.',
+    explanation:
+      'Material 3 допускает только один FAB на экран, чтобы у пользователя не возникало сомнений, какое действие здесь основное. Второстепенные функции вроде поиска живут в топ-баре.',
+    links: [{ title: 'Material 3: FAB', url: 'https://m3.material.io/components/floating-action-button/guidelines' }],
+  },
+  {
+    id: 'm-098',
+    track: 'material',
+    kind: 'spot',
+    topic: 'Карточки',
+    image: 'm3-screen-spot',
+    zones: ['nested', 'twoFabs', 'snackbar'],
+    text: 'Найди 3 нарушения Material Design 3 на этом экране.',
+    summary: 'Карточка внутри карточки, два FAB одновременно и снэкбар с тремя действиями.',
+    explanation:
+      'Material 3 не рекомендует вкладывать карточки друг в друга, ставить два FAB на один экран и перегружать снэкбар — в нём допустимо не больше одного короткого действия (например, «Отмена»).',
+    links: [
+      { title: 'Material 3: Cards', url: 'https://m3.material.io/components/cards/guidelines' },
+      { title: 'Material 3: Snackbar', url: 'https://m3.material.io/components/snackbar/guidelines' },
+    ],
+  },
 ];

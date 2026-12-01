@@ -1,3 +1,5 @@
+import { aiUxQuestions } from './ai-ux';
+import { darkPatternsQuestions } from './dark-patterns';
 import { designSystemsQuestions } from './design-systems';
 import { figmaAutoLayoutQuestions } from './figma-auto-layout';
 import { figmaComponentsQuestions } from './figma-components';
@@ -7,6 +9,7 @@ import { figmaVariablesQuestions } from './figma-variables';
 import { heuristics } from './heuristics';
 import { higQuestions } from './hig';
 import { materialQuestions } from './material';
+import { uiPatternsQuestions } from './ui-patterns';
 import { usabilityTestingQuestions } from './usability-testing';
 import { visualDesignQuestions } from './visual-design';
 import { wcagQuestions } from './wcag';
@@ -53,6 +56,27 @@ export const tracks: Track[] = [
     description: 'Типографика, иерархия, сетки и отступы, цвет, тёмная тема и кликабельность.',
     art: 'track-visual-design',
     emoji: '🖌️',
+  },
+  {
+    id: 'dark-patterns',
+    title: 'Тёмные паттерны',
+    description: 'Скрытые расходы, confirmshaming, фейковая срочность, манипуляции и этичный дизайн.',
+    art: 'track-dark-patterns',
+    emoji: '🎭',
+  },
+  {
+    id: 'ui-patterns',
+    title: 'Паттерны интерфейсов',
+    description: 'Формы и валидация, фильтры, таблицы, модалки, шторки, онбординг и состояния экрана.',
+    art: 'track-ui-patterns',
+    emoji: '🧱',
+  },
+  {
+    id: 'ai-ux',
+    title: 'AI-интерфейсы',
+    description: 'Стартовые промпты, стриминг, источники, доработка ответов и безопасность агентов.',
+    art: 'track-ai-ux',
+    emoji: '✨',
   },
   {
     id: 'hig',
@@ -121,7 +145,7 @@ export const tracks: Track[] = [
 
 /** Разделы экрана «Темы». Каждый трек — ровно в одном разделе, порядок совпадает с tracks. */
 export const sections: Section[] = [
-  { id: 'ux', title: 'UX/UI', tracks: ['heuristics', 'ux-laws', 'ux-writing', 'usability-testing', 'visual-design'] },
+  { id: 'ux', title: 'UX/UI', tracks: ['heuristics', 'ux-laws', 'ux-writing', 'usability-testing', 'visual-design', 'dark-patterns', 'ui-patterns', 'ai-ux'] },
   { id: 'guidelines', title: 'Гайдлайны', tracks: ['hig', 'material', 'wcag'] },
   { id: 'figma', title: 'Figma', tracks: ['figma-components', 'figma-props', 'figma-auto-layout', 'figma-variables', 'figma-prototyping', 'design-systems'] },
 ];
@@ -136,6 +160,9 @@ export const questions: Question[] = [
   ...uxWritingQuestions,
   ...usabilityTestingQuestions,
   ...visualDesignQuestions,
+  ...darkPatternsQuestions,
+  ...uiPatternsQuestions,
+  ...aiUxQuestions,
   ...figmaComponentsQuestions,
   ...figmaPropsQuestions,
   ...figmaAutoLayoutQuestions,

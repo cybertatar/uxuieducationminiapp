@@ -1634,4 +1634,47 @@ export const higQuestions: Question[] = [
       'В Dynamic Island активность компактная и раскрывается по долгому нажатию. На экране блокировки места больше — там показывают подробности.',
     links: [L.liveActivities],
   },
+  {
+    id: 'a-107',
+    track: 'hig',
+    kind: 'image-choice',
+    topic: 'Таб-бар',
+    text: 'Какой нижний Tab Bar лучше соответствует рекомендациям Apple HIG для iPhone?',
+    options: ['hig-tabbar-good', 'hig-tabbar-bad'],
+    correct: 0,
+    summary: 'В iOS Tab Bar держат 3–5 основных разделов с короткими подписями под иконками.',
+    explanation:
+      'Семь тесных иконок без подписей сжимают области нажатия ниже 44×44 pt и заставляют угадывать смысл каждого значка. В HIG рекомендуют не перегружать таб-бар и оставлять только главные разделы.',
+    links: [{ title: 'Apple HIG: Tab bars', url: 'https://developer.apple.com/design/human-interface-guidelines/tab-bars' }],
+  },
+  {
+    id: 'a-108',
+    track: 'hig',
+    kind: 'spot',
+    topic: 'iOS или Android',
+    image: 'hig-screen-spot',
+    zones: ['fab', 'alert', 'tabbar'],
+    text: 'Найди 3 нарушения Apple HIG на этом экране iPhone.',
+    summary: 'Андроидный FAB поверх списка, алерт без безопасной «Отмены» и 7 иконок в таб-баре.',
+    explanation:
+      'В iOS главные действия создания обычно кладут в верхний бар или тулбар, а не в плавающий круглый FAB; в алерте удаления обязательна безопасная кнопка «Отмена»; таб-бар из 7 значков без подписей нарушает рекомендации по навигации.',
+    links: [
+      { title: 'Apple HIG: Tab bars', url: 'https://developer.apple.com/design/human-interface-guidelines/tab-bars' },
+      { title: 'Apple HIG: Alerts', url: 'https://developer.apple.com/design/human-interface-guidelines/alerts' },
+    ],
+  },
+  {
+    id: 'a-109',
+    track: 'hig',
+    kind: 'multi',
+    images: true,
+    topic: 'Таб-бар',
+    text: 'Выбери экраны, которые НЕ нарушают гайдлайны iOS и базовую эргономику.',
+    options: ['hig-tabbar-good', 'hig-tabbar-bad', 'vd-cta-fixed', 'vd-cta-double'],
+    correct: [0, 2],
+    summary: 'Компактный таб-бар с подписями и чёткая иерархия кнопок соответствуют HIG.',
+    explanation:
+      'Перегруженный таб-бар из 7 иконок и две конкурирующие акцентные кнопки усложняют выбор. В iOS важно оставлять одно главное действие и не прятать подписи в нижней навигации.',
+    links: [{ title: 'Apple HIG: Buttons', url: 'https://developer.apple.com/design/human-interface-guidelines/buttons' }],
+  },
 ];
