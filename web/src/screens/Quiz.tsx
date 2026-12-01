@@ -4,7 +4,7 @@ import { correctOption, trackById, type Question, type TrackId } from '../../../
 import type { ReportAnswer, SessionRequest } from '../../../src/api-types';
 import { api } from '../api';
 import { BackButton, MainButton } from '../buttons';
-import { ChoiceAnswers, HotspotAnswer, ImageAnswers, MultiAnswers, OrderAnswers, SpotAnswer, type Answer } from '../quiz/answers';
+import { ChoiceAnswers, HotspotAnswer, ImageAnswers, MatchAnswer, MultiAnswers, OrderAnswers, SliderAnswer, SpotAnswer, type Answer } from '../quiz/answers';
 import { Feedback } from '../quiz/Feedback';
 import { ReportProblem } from '../quiz/ReportProblem';
 import { confirmDialog, haptic, setClosingConfirmation } from '../tg';
@@ -181,6 +181,10 @@ export function Quiz({ session, questionIds, streakCounted, onExit, onFinish }: 
             <OrderAnswers q={q} {...answerProps} />
           ) : q.kind === 'multi' ? (
             <MultiAnswers q={q} {...answerProps} />
+          ) : q.kind === 'slider' ? (
+            <SliderAnswer q={q} {...answerProps} />
+          ) : q.kind === 'match' ? (
+            <MatchAnswer q={q} {...answerProps} />
           ) : (
             <ChoiceAnswers q={q} {...answerProps} />
           )}

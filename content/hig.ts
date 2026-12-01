@@ -1721,4 +1721,21 @@ export const higQuestions: Question[] = [
       'Таб-бар из 7 иконок без подписей и системный запрос пушей в первую секунду запуска снижают удобство и конверсию.',
     links: [{ title: 'Apple HIG', url: 'https://developer.apple.com/design/human-interface-guidelines/' }],
   },
+  {
+    id: 'hig-slider-tap',
+    track: 'hig',
+    topic: 'Размеры и раскладка',
+    kind: 'slider',
+    text: 'Какой минимальный размер области нажатия рекомендует Apple HIG для интерактивных элементов на iOS?',
+    min: 20,
+    max: 64,
+    step: 2,
+    unit: ' pt',
+    target: 44,
+    tolerance: 2,
+    summary: 'Минимум 44×44 pt — стандартная зона уверенного касания пальцем на iOS.',
+    explanation:
+      'Если кнопка меньше, пользователи чаще промахиваются на ходу и случайно нажимают соседние элементы.',
+    links: [{ title: 'Apple HIG: Layout', url: 'https://developer.apple.com/design/human-interface-guidelines/layout' }],
+  },
 ];

@@ -98,7 +98,35 @@ export interface SpotQuestion extends BaseQuestion {
   zones: string[];
 }
 
-export type Question = ChoiceQuestion | ImageChoiceQuestion | HotspotQuestion | OrderQuestion | MultiQuestion | SpotQuestion;
+/** «Слайдер»: нужно выставить значение на шкале в пределах target ± tolerance. */
+export interface SliderQuestion extends BaseQuestion {
+  kind: 'slider';
+  image?: string;
+  min: number;
+  max: number;
+  step: number;
+  /** Единица измерения, например ' pt', ':1', ' мс' */
+  unit: string;
+  target: number;
+  tolerance: number;
+}
+
+/** «Сопоставь пары»: pairs перечислены в правильном соответствии [левый, правый]. */
+export interface MatchQuestion extends BaseQuestion {
+  kind: 'match';
+  image?: string;
+  pairs: [string, string][];
+}
+
+export type Question =
+  | ChoiceQuestion
+  | ImageChoiceQuestion
+  | HotspotQuestion
+  | OrderQuestion
+  | MultiQuestion
+  | SpotQuestion
+  | SliderQuestion
+  | MatchQuestion;
 
 export interface Track {
   id: TrackId;

@@ -25,7 +25,7 @@ import type { Question, TrackId } from './types';
 export { lessonById, lessonForTopic, lessons, nextLesson, readingMinutes } from './lessons';
 export { correctOption, isTextOnly, optionCount, sections, trackById, tracks } from './meta';
 export { WARMUP_SHARE, warmupPool } from './warmup';
-export type { ChoiceQuestion, HotspotQuestion, ImageChoiceQuestion, Lesson, LessonBlock, Link, MultiQuestion, OrderQuestion, Question, Section, SectionId, SpotQuestion, Track, TrackId } from './types';
+export type { ChoiceQuestion, HotspotQuestion, ImageChoiceQuestion, Lesson, LessonBlock, Link, MatchQuestion, MultiQuestion, OrderQuestion, Question, Section, SectionId, SliderQuestion, SpotQuestion, Track, TrackId } from './types';
 
 export const questions: Question[] = [
   ...heuristics,

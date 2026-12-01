@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { ChoiceQuestion, HotspotQuestion, ImageChoiceQuestion, MultiQuestion, OrderQuestion, SpotQuestion } from '../../../content';
+import type { ChoiceQuestion, HotspotQuestion, ImageChoiceQuestion, MatchQuestion, MultiQuestion, OrderQuestion, SliderQuestion, SpotQuestion } from '../../../content/meta';
 import { illustrations } from '../illustrations';
 import { haptic } from '../tg';
 import { Wireframe } from '../Wireframe';
@@ -312,6 +312,175 @@ export function SpotAnswer({ q, checked, onAnswer }: Props<SpotQuestion>) {
         </div>
       </div>
       <p className="hint hotspot__hint">{hint}</p>
+    </div>
+  );
+}
+
+
+const formatValue = (v: number, unit: string) => `${Number.isInteger(v) ? v : Number(v.toFixed(2))}${unit}`;
+
+/** «Слайдер»: пользователь выставляет значение на шкале; попадание в target ± tolerance считается верным */
+export function SliderAnswer({ q, answer, checked, onAnswer }: Props<SliderQuestion>) {
+  const initial = Math.round((q.min + q.max) / 2 / q.step) * q.step;
+  const [value, setValue] = useState(initial);
+  const touched = answer !== null;
+  const ok = Math.abs(value - q.target) <= q.tolerance + 1e-9;
+
+  const update = (next: number) => {
+    if (checked) return;
+    setValue(next);
+    haptic.tap();
+    onAnswer(verdict(Math.abs(next - q.target) <= q.tolerance + 1e-9, { picks: [next] }));
+  };
+
+  const range = q.max - q.min;
+  const targetLeft = Math.max(0, ((q.target - q.tolerance - q.min) / range) * 100);
+  const targetWidth = Math.min(100 - targetLeft, ((Math.max(q.tolerance * 2, q.step) / range) * 100));
+
+  return (
+    <div className="card slider-q">
+      <div className={`slider-q__value ${checked ? (ok ? 'is-correct' : 'is-wrong') : touched ? 'is-active' : ''}`}>
+        {formatValue(value, q.unit)}
+      </div>
+      <div className="slider-q__track-wrap">
+        {checked && <span className="slider-q__target-band" style={{ left: `${targetLeft}%`, width: `${targetWidth}%` }} aria-hidden />}
+        <input
+          type="range"
+          className="slider-q__input"
+          min={q.min}
+          max={q.max}
+          step={q.step}
+          value={value}
+          disabled={checked}
+          aria-label="Выбери значение на шкале"
+          onChange={(e) => update(Number(e.target.value))}
+        />
+      </div>
+      <div className="slider-q__bounds hint">
+        <span>{formatValue(q.min, q.unit)}</span>
+        <span>{formatValue(q.max, q.unit)}</span>
+      </div>
+      <p className="hint slider-q__hint">
+        {checked
+          ? ok
+            ? `Точно в цель! Эталон — ${formatValue(q.target, q.unit)}`
+            : `Эталон — ${formatValue(q.target, q.unit)}${q.tolerance > 0 ? ` (допуск ±${q.tolerance})` : ''}`
+          : touched
+            ? 'Можно подправить ползунок или нажать «Проверить»'
+            : 'Сдвинь ползунок на нужное значение'}
+      </p>
+    </div>
+  );
+}
+
+/** «Сопоставь пары»: тап по левой карточке, затем по правой связывает их общим номером */
+export function MatchAnswer({ q, checked, onAnswer }: Props<MatchQuestion>) {
+  const rightOrder = useOrder(q.pairs.length, q.id);
+  const [activeLeft, setActiveLeft] = useState<number | null>(0);
+  // Map<leftIndex, rightOrigIndex>
+  const [links, setLinks] = useState<Map<number, number>>(() => new Map());
+
+  const pairOfRight = (rOrig: number): number | undefined => {
+    for (const [l, r] of links.entries()) if (r === rOrig) return l;
+    return undefined;
+  };
+
+  const emit = (next: Map<number, number>) => {
+    if (next.size < q.pairs.length) {
+      onAnswer(null);
+      return;
+    }
+    const picks = q.pairs.map((_, l) => next.get(l)!);
+    const ok = picks.every((r, l) => r === l);
+    onAnswer(verdict(ok, { picks }));
+  };
+
+  const tapLeft = (l: number) => {
+    if (checked) return;
+    haptic.tap();
+    if (links.has(l) && activeLeft !== l) {
+      const next = new Map(links);
+      next.delete(l);
+      setLinks(next);
+      setActiveLeft(l);
+      emit(next);
+      return;
+    }
+    setActiveLeft(l);
+  };
+
+  const tapRight = (rOrig: number) => {
+    if (checked) return;
+    haptic.tap();
+    const existingLeft = pairOfRight(rOrig);
+    if (activeLeft === null) {
+      if (existingLeft !== undefined) {
+        const next = new Map(links);
+        next.delete(existingLeft);
+        setLinks(next);
+        setActiveLeft(existingLeft);
+        emit(next);
+      }
+      return;
+    }
+    const next = new Map(links);
+    if (existingLeft !== undefined) next.delete(existingLeft);
+    next.set(activeLeft, rOrig);
+    setLinks(next);
+    const nextUnpaired = q.pairs.findIndex((_, i) => !next.has(i));
+    setActiveLeft(nextUnpaired === -1 ? null : nextUnpaired);
+    emit(next);
+  };
+
+  return (
+    <div className="match-q">
+      <div className="match-q__cols">
+        <div className="match-q__col">
+          {q.pairs.map(([left], l) => {
+            const paired = links.get(l);
+            const state = checked
+              ? paired === l
+                ? 'is-correct'
+                : 'is-wrong'
+              : activeLeft === l
+                ? 'is-active'
+                : paired !== undefined
+                  ? 'is-paired'
+                  : '';
+            return (
+              <button key={l} type="button" className={`match-q__item ${state}`} disabled={checked} onClick={() => tapLeft(l)}>
+                <span className="match-q__num">{l + 1}</span>
+                <span>{left}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="match-q__col">
+          {rightOrder.map((rOrig) => {
+            const leftIdx = pairOfRight(rOrig);
+            const state = checked
+              ? leftIdx === rOrig
+                ? 'is-correct'
+                : 'is-wrong'
+              : leftIdx !== undefined
+                ? 'is-paired'
+                : '';
+            return (
+              <button key={rOrig} type="button" className={`match-q__item ${state}`} disabled={checked} onClick={() => tapRight(rOrig)}>
+                <span className="match-q__num">{leftIdx !== undefined ? leftIdx + 1 : '·'}</span>
+                <span>{q.pairs[rOrig][1]}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <p className="hint match-q__hint">
+        {checked
+          ? 'Зелёные пары совпали, красные — с ошибкой'
+          : links.size === q.pairs.length
+            ? 'Все пары собраны — можно проверять'
+            : `Выбери пару слева и справа: собрано ${links.size} из ${q.pairs.length}`}
+      </p>
     </div>
   );
 }

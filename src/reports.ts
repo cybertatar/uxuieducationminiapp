@@ -106,6 +106,15 @@ export function answerLines(q: Question, a: ReportAnswer | null): string[] {
       return [`Тап: ${a.points?.map(([x, y]) => `(${x}, ${y})`).join(', ') ?? 'точка не передана'} ${state}`, `Нужная зона: <code>${escape(q.zone)}</code> на <code>${escape(q.image)}</code>`];
     case 'spot':
       return [`Метки: ${a.points?.map(([x, y]) => `(${x}, ${y})`).join(', ') ?? 'не переданы'} ${state}`, `Зоны: ${q.zones.map((z) => `<code>${escape(z)}</code>`).join(', ')} на <code>${escape(q.image)}</code>`];
+    case 'slider':
+      return [
+        `Значение: ${a.picks?.[0] !== undefined ? `${a.picks[0]}${escape(q.unit)}` : 'не передано'} ${state}`,
+        `Эталон: ${q.target}${escape(q.unit)}${q.tolerance > 0 ? ` (±${q.tolerance})` : ''}`,
+      ];
+    case 'match': {
+      const pairs = a.picks?.map((r, l) => `${quote(q.pairs[l]?.[0] ?? String(l))} → ${quote(q.pairs[r]?.[1] ?? String(r))}`);
+      return [`Пары: ${pairs?.length ? pairs.join('; ') : 'не переданы'} ${state}`];
+    }
   }
 }
 

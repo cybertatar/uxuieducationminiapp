@@ -3448,3 +3448,160 @@ textarea.suggest__input {
   gap: 2px;
   font-size: 13px;
 }
+
+
+/* ---------- Механика «Слайдер» ---------- */
+
+.slider-q {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 18px;
+}
+
+.slider-q__value {
+  font-size: 36px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--hint);
+  transition: color 0.15s;
+}
+
+.slider-q__value.is-active {
+  color: var(--accent);
+}
+
+.slider-q__value.is-correct {
+  color: var(--success);
+}
+
+.slider-q__value.is-wrong {
+  color: var(--danger);
+}
+
+.slider-q__track-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.slider-q__target-band {
+  position: absolute;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 35%, transparent);
+  border: 1.5px solid var(--success);
+  pointer-events: none;
+}
+
+.slider-q__input {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.slider-q__bounds {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider-q__hint {
+  text-align: center;
+  font-size: 13px;
+}
+
+/* ---------- Механика «Сопоставь пары» ---------- */
+
+.match-q {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-q__cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.match-q__col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.match-q__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 54px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--separator);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.match-q__item.is-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.match-q__item.is-paired {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--separator));
+}
+
+.match-q__item.is-correct {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--surface));
+}
+
+.match-q__item.is-wrong {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+
+.match-q__num {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--bg);
+  color: var(--hint);
+}
+
+.match-q__item.is-active .match-q__num,
+.match-q__item.is-paired .match-q__num {
+  background: var(--accent);
+  color: #fff;
+}
+
+.match-q__item.is-correct .match-q__num {
+  background: var(--success);
+  color: #fff;
+}
+
+.match-q__item.is-wrong .match-q__num {
+  background: var(--danger);
+  color: #fff;
+}
+
+.match-q__hint {
+  text-align: center;
+  font-size: 13px;
+}

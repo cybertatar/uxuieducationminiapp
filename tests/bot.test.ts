@@ -144,6 +144,26 @@ describe('бот', () => {
     });
     expect(strangerRes.calls.find((c) => c.method === 'editMessageText')).toBeUndefined();
   });
+
+  it('по /topic присылает клавиатуру тем, а по /topic wcag и кнопке t:wcag — вопрос из выбранной темы', async () => {
+    const menu = await send({
+      message: { message_id: 14, date: 0, chat, from: owner, text: '/topic', entities: [{ type: 'bot_command', offset: 0, length: 6 }] },
+    });
+    const menuReply = menu.calls.find((c) => c.method === 'sendMessage')!;
+    expect(menuReply.payload.text).toContain('Выбери тему');
+
+    const direct = await send({
+      message: { message_id: 15, date: 0, chat, from: owner, text: '/topic wcag', entities: [{ type: 'bot_command', offset: 0, length: 6 }] },
+    });
+    const directReply = direct.calls.find((c) => c.method === 'sendMessage')!;
+    expect(directReply.payload.text).toContain(trackById.get('wcag')!.title);
+
+    const viaBtn = await send({
+      callback_query: { id: 'cb3', from: owner, message: { message_id: 14, date: 0, chat }, data: 't:wcag' },
+    });
+    const btnReply = viaBtn.calls.find((c) => c.method === 'sendMessage')!;
+    expect(btnReply.payload.text).toContain(trackById.get('wcag')!.title);
+  });
 });
 
 describe('hardest форматирование', () => {

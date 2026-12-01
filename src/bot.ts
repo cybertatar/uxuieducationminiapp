@@ -1,5 +1,5 @@
 import { Api, Bot, GrammyError, InlineKeyboard, type Context } from 'grammy';
-import { isTextOnly, questionById, questions, questionsByTrack, sections, trackById, type ChoiceQuestion, type Question, type TrackId } from '../content';
+import { isTextOnly, questionById, questions, questionsByTrack, sections, trackById, tracks, type ChoiceQuestion, type Question, type TrackId } from '../content';
 import { DONATE_AMOUNTS, DONATE_LINKS } from './api-types';
 import {
   addDonation,
@@ -116,9 +116,23 @@ async function sendQuestion(api: Api, chatId: number, q: ChoiceQuestion, title: 
   });
 }
 
-async function nextQuestionFor(db: D1Database, user: UserRow, now: number) {
+async function nextQuestionFor(db: D1Database, user: UserRow, now: number, track?: TrackId) {
   const answers = await getAnswers(db, user.id);
-  return questionById.get(pickDailyQuestion(questions, answers, today(user, now))) as ChoiceQuestion;
+  const pool = track ? questionsByTrack(track) : questions;
+  return questionById.get(pickDailyQuestion(pool, answers, today(user, now))) as ChoiceQuestion;
+}
+
+/** Темы, в которых есть текстовые вопросы для чата */
+const chatTracks = tracks.filter((t) => questionsByTrack(t.id).some(isTextOnly));
+
+function topicKeyboard() {
+  const kb = new InlineKeyboard();
+  chatTracks.forEach((t, i) => {
+    kb.text(`${t.emoji} ${t.title}`, `t:${t.id}`);
+    if (i % 2 === 1) kb.row();
+  });
+  if (chatTracks.length % 2 === 1) kb.row();
+  return kb.text('🎲 Случайная тема', 'q:next');
 }
 
 // ---------- Настройки ----------
@@ -376,6 +390,16 @@ export function getBot(env: Env): Bot {
     await sendQuestion(ctx.api, ctx.chat.id, await nextQuestionFor(db, user, Date.now()), 'Вопрос');
   });
 
+  bot.command('topic', async (ctx) => {
+    const user = await loadUser(ctx);
+    const arg = ctx.match?.trim().toLowerCase() as TrackId | '';
+    if (arg && chatTracks.some((t) => t.id === arg)) {
+      await sendQuestion(ctx.api, ctx.chat.id, await nextQuestionFor(db, user, Date.now(), arg), 'Вопрос');
+      return;
+    }
+    await ctx.reply('Выбери тему — пришлю вопрос прямо сюда:', { reply_markup: topicKeyboard() });
+  });
+
   bot.command('donate', async (ctx) => {
     await loadUser(ctx);
     await ctx.reply(donateText, { reply_markup: donateKeyboard(webApp) });
@@ -511,6 +535,7 @@ export function getBot(env: Env): Bot {
   bot.command('help', (ctx) =>
     ctx.reply(
       '/question — получить вопрос прямо сейчас\n' +
+        '/topic — выбрать тему вопроса в чате\n' +
         '/settings — вопрос дня, напоминания, часовой пояс, пауза\n' +
         '/donate — поддержать проект ⭐\n\n' +
         `Все темы (разделы ${sections.map((s) => s.title).join(', ')}), прогресс и повторение ошибок — в приложении.`,
@@ -564,7 +589,11 @@ export function getBot(env: Env): Bot {
       {
         parse_mode: 'HTML',
         link_preview_options: { is_disabled: true },
-        reply_markup: new InlineKeyboard().text('Ещё вопрос', 'q:next').webApp('Тренажёр', webApp),
+        reply_markup: new InlineKeyboard()
+          .text('Ещё по теме', `t:${q.track}`)
+          .text('Случайный', 'q:next')
+          .row()
+          .webApp('Тренажёр', webApp),
       },
     );
     await ctx.answerCallbackQuery({ text: correct ? 'Верно!' : 'Неверно' });
@@ -576,6 +605,14 @@ export function getBot(env: Env): Bot {
     const user = await loadUser(ctx);
     await ctx.answerCallbackQuery();
     await sendQuestion(ctx.api, ctx.chat!.id, await nextQuestionFor(db, user, Date.now()), 'Вопрос');
+  });
+
+  bot.callbackQuery(/^t:([\w-]+)$/, async (ctx) => {
+    const track = ctx.match[1] as TrackId;
+    if (!chatTracks.some((t) => t.id === track)) return ctx.answerCallbackQuery({ text: 'Эта тема недоступна в чате' });
+    const user = await loadUser(ctx);
+    await ctx.answerCallbackQuery();
+    await sendQuestion(ctx.api, ctx.chat!.id, await nextQuestionFor(db, user, Date.now(), track), 'Вопрос');
   });
 
   // Настройки

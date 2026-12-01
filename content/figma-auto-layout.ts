@@ -1058,4 +1058,20 @@ export const figmaAutoLayoutQuestions: Question[] = [
       'Фиксированная ширина текста оставляет пустые дыры, а выключенный Wrap выталкивает теги за правый край.',
     links: [L.guide],
   },
+  {
+    id: 'figma-auto-layout-match-1',
+    track: 'figma-auto-layout',
+    topic: 'Hug, fill и fixed',
+    kind: 'match',
+    text: 'Сопоставь режим ресайза в Figma Auto Layout с поведением слоя.',
+    pairs: [
+      ['Hug contents', 'Подстраивается ровно под размер своего содержимого'],
+      ['Fill container', 'Растягивается, занимая свободное место родителя'],
+      ['Fixed width / height', 'Сохраняет заданные пиксели независимо от контекста'],
+    ],
+    summary: 'Hug обнимает контент, Fill тянется по родителю, Fixed держит жёсткий размер.',
+    explanation:
+      'Правильная комбинация этих трёх режимов позволяет компоненту адаптироваться под разные экраны без ручных правок.',
+    links: [L.guide],
+  },
 ];

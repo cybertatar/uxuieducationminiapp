@@ -32,6 +32,17 @@ describe('контент', () => {
       expect(q.items.length).toBeGreaterThanOrEqual(3);
       expect(q.items.length).toBeLessThanOrEqual(6);
       expect(new Set(q.items).size).toBe(q.items.length);
+    } else if (q.kind === 'slider') {
+      expect(q.min).toBeLessThan(q.max);
+      expect(q.step).toBeGreaterThan(0);
+      expect(q.target).toBeGreaterThanOrEqual(q.min);
+      expect(q.target).toBeLessThanOrEqual(q.max);
+      expect(q.tolerance).toBeGreaterThanOrEqual(0);
+    } else if (q.kind === 'match') {
+      expect(q.pairs.length).toBeGreaterThanOrEqual(3);
+      expect(q.pairs.length).toBeLessThanOrEqual(5);
+      expect(new Set(q.pairs.map(([l]) => l)).size).toBe(q.pairs.length);
+      expect(new Set(q.pairs.map(([, r]) => r)).size).toBe(q.pairs.length);
     } else {
       expect(q.options.length).toBeGreaterThanOrEqual(2);
       expect(q.options.length).toBeLessThanOrEqual(6);

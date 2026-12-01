@@ -1347,4 +1347,21 @@ export const wcagQuestions: Question[] = [
       'Если после закрытия модалки фокус улетает в самое начало страницы, клавиатурному пользователю приходится заново прокликивать Tab через всё меню.',
     links: [{ title: 'W3C WCAG 2.2: Focus Order (2.4.3)', url: 'https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html' }],
   },
+  {
+    id: 'wcag-slider-contrast',
+    track: 'wcag',
+    topic: 'Контраст и цвет',
+    kind: 'slider',
+    text: 'Какой минимальный коэффициент контрастности требует WCAG 2.2 AA для обычного текста?',
+    min: 1,
+    max: 10,
+    step: 0.5,
+    unit: ':1',
+    target: 4.5,
+    tolerance: 0.5,
+    summary: 'Для обычного текста порог WCAG AA — 4.5:1, для крупного — 3:1.',
+    explanation:
+      'Такое соотношение яркости позволяет людям с ослабленным зрением и на ярком солнце уверенно различать буквы на фоне.',
+    links: [{ title: 'W3C WCAG 2.2: Contrast (Minimum)', url: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html' }],
+  },
 ];

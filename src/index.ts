@@ -54,6 +54,7 @@ app.get('/bot/setup', async (c) => {
   });
   await bot.api.setMyCommands([
     { command: 'question', description: 'Вопрос прямо сейчас' },
+    { command: 'topic', description: 'Выбрать тему вопроса' },
     { command: 'settings', description: 'Вопрос дня, напоминания, пауза' },
     { command: 'help', description: 'Что умеет бот' },
     { command: 'donate', description: 'Поддержать проект ⭐' },
