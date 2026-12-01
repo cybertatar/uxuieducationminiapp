@@ -839,4 +839,31 @@ export const figmaVariablesQuestions: Question[] = [
       'Такая цепочка позволяет менять бренд-цвет или тему в одном месте, не перерывая сотни компонентов и экранов.',
     links: [{ title: 'Figma Help: Overview of variables, collections, and modes', url: 'https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes' }],
   },
+  {
+    id: 'fv-057',
+    track: 'figma-variables',
+    kind: 'image-choice',
+    topic: 'Настройка и передача',
+    text: 'Какая настройка Scoping (области применения) для переменной radius/md удобнее для команды?',
+    options: ['fg-scope-good', 'fg-scope-bad'],
+    correct: 0,
+    summary: 'Ограничь Scope переменной радиуса только свойством Corner radius — списки останутся чистыми.',
+    explanation:
+      'Без Scoping все числовые переменные вываливаются одновременно в отступы, ширину, радиусы и размер шрифта. Грамотный Scope страхует дизайнеров от случайного применения радиуса в качестве padding.',
+    links: [{ title: 'Figma Help: Scoping variables', url: 'https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma' }],
+  },
+  {
+    id: 'fv-058',
+    track: 'figma-variables',
+    kind: 'multi',
+    images: true,
+    topic: 'Алиасы и коллекции',
+    text: 'Выбери все правильные настройки переменных и токенов в Figma.',
+    options: ['fg-var-alias-good', 'fg-scope-bad', 'fg-scope-good', 'fg-var-alias-bad'],
+    correct: [0, 2],
+    summary: 'Семантические алиасы для тем и точный Scoping — база чистой системы переменных.',
+    explanation:
+      'Жёсткие HEX-цвета ломают смену режимов, а переменные без Scope засоряют все поля ввода в правой панели.',
+    links: [{ title: 'Figma Help: Guide to variables', url: 'https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma' }],
+  },
 ];

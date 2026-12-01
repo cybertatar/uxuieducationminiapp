@@ -1677,4 +1677,48 @@ export const higQuestions: Question[] = [
       'Перегруженный таб-бар из 7 иконок и две конкурирующие акцентные кнопки усложняют выбор. В iOS важно оставлять одно главное действие и не прятать подписи в нижней навигации.',
     links: [{ title: 'Apple HIG: Buttons', url: 'https://developer.apple.com/design/human-interface-guidelines/buttons' }],
   },
+  {
+    id: 'a-110',
+    track: 'hig',
+    kind: 'image-choice',
+    topic: 'Системные запросы',
+    text: 'Как по Apple HIG лучше запрашивать разрешение на пуш-уведомления?',
+    options: ['hig-perm-good', 'hig-perm-bad'],
+    correct: 0,
+    summary: 'Сначала объясни конкретную пользу на пре-экране в нужный момент, а не проси на 1-й секунде.',
+    explanation:
+      'Системный алерт iOS можно показать только один раз — если пользователь нажмёт «Запретить» с перепугу на старте, вернуть его придётся через системные настройки.',
+    links: [{ title: 'Apple HIG: Accessing private data', url: 'https://developer.apple.com/design/human-interface-guidelines/privacy' }],
+  },
+  {
+    id: 'a-111',
+    track: 'hig',
+    kind: 'order',
+    topic: 'Системные запросы',
+    text: 'Расставь шаги грамотного запроса системного разрешения на iOS (уведомления или геолокация).',
+    items: [
+      'Дождаться контекстного момента (например, пользователь оформил первый заказ)',
+      'Показать понятный пре-экран с пользой и кнопками «Включить» / «Не сейчас»',
+      'После согласия вызвать нативный системный диалог iOS',
+      'Если человек отказал — спокойно продолжить работу без блокировки приложения',
+    ],
+    summary: 'Контекст → пре-экран с пользой → нативный диалог → уважение отказа без блокировки.',
+    explanation:
+      'Такой подход в 2–3 раза повышает долю согласий и полностью соответствует требованиям Apple App Review.',
+    links: [{ title: 'Apple HIG: Privacy', url: 'https://developer.apple.com/design/human-interface-guidelines/privacy' }],
+  },
+  {
+    id: 'a-112',
+    track: 'hig',
+    kind: 'multi',
+    images: true,
+    topic: 'Системные запросы',
+    text: 'Выбери все экраны, соответствующие рекомендациям Apple HIG.',
+    options: ['hig-perm-good', 'hig-tabbar-bad', 'hr-safearea-good', 'hig-perm-bad'],
+    correct: [0, 2],
+    summary: 'Пре-экран с пользой уведомлений и учёт Safe Area внизу экрана — ключевые правила HIG.',
+    explanation:
+      'Таб-бар из 7 иконок без подписей и системный запрос пушей в первую секунду запуска снижают удобство и конверсию.',
+    links: [{ title: 'Apple HIG', url: 'https://developer.apple.com/design/human-interface-guidelines/' }],
+  },
 ];

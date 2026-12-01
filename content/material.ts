@@ -1430,4 +1430,48 @@ export const materialQuestions: Question[] = [
       { title: 'Material 3: Snackbar', url: 'https://m3.material.io/components/snackbar/guidelines' },
     ],
   },
+  {
+    id: 'm-099',
+    track: 'material',
+    kind: 'image-choice',
+    topic: 'Навигация',
+    text: 'Какая нижняя панель навигации (Navigation Bar) соответствует спецификации Material Design 3?',
+    options: ['m3-nav-good', 'm3-nav-bad'],
+    correct: 0,
+    summary: 'В Material 3 активный пункт Navigation Bar выделяют капсулой-индикатором (active indicator pill).',
+    explanation:
+      'Пилюля вокруг активной иконки усиливает видимость текущего раздела не только цветом, но и формой — это помогает и при дальтонизме, и при беглом взгляде.',
+    links: [{ title: 'Material 3: Navigation bar', url: 'https://m3.material.io/components/navigation-bar/guidelines' }],
+  },
+  {
+    id: 'm-100',
+    track: 'material',
+    kind: 'order',
+    topic: 'Кнопки и FAB',
+    text: 'Расставь обычные кнопки Material Design 3 по убыванию визуального акцента — от самой главной к самой тихой.',
+    items: [
+      'Filled button (сплошная акцентная заливка)',
+      'Filled tonal button (мягкая тональная заливка)',
+      'Outlined button (кнопка с обводкой)',
+      'Text button (текстовая кнопка без фона и рамки)',
+    ],
+    summary: 'Filled → Tonal → Outlined → Text: чёткая лестница акцента в Material 3.',
+    explanation:
+      'Такая градация позволяет без труда комбинировать на одном экране главное действие, второстепенное и отмену.',
+    links: [{ title: 'Material 3: Buttons', url: 'https://m3.material.io/components/buttons/guidelines' }],
+  },
+  {
+    id: 'm-101',
+    track: 'material',
+    kind: 'multi',
+    images: true,
+    topic: 'Навигация',
+    text: 'Выбери все экраны, оформленные по правилам Material Design 3.',
+    options: ['m3-nav-good', 'm3-fab-bad', 'm3-fab-good', 'm3-nav-bad'],
+    correct: [0, 2],
+    summary: 'Navigation Bar с пилюлей и единственный FAB для главного действия — канон Material 3.',
+    explanation:
+      'Два FAB на одном экране и нижняя панель без индикатора активного раздела размывают фокус.',
+    links: [{ title: 'Material 3: Components', url: 'https://m3.material.io/components' }],
+  },
 ];

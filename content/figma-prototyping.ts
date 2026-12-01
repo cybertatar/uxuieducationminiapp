@@ -793,4 +793,31 @@ export const figmaPrototypingQuestions: Question[] = [
       'Без затемнения оверлей сливается с экраном, а без Close when clicking outside и кнопки закрытия пользователь застревает на тестовой сессии.',
     links: [{ title: 'Figma Help: Create overlays in prototypes', url: 'https://help.figma.com/hc/en-us/articles/360039818254-Create-overlays-in-your-prototypes' }],
   },
+  {
+    id: 'pr-056',
+    track: 'figma-prototyping',
+    kind: 'image-choice',
+    topic: 'Скролл',
+    text: 'В прототипе длинной ленты верхняя шапка с заголовком должна оставаться на месте при прокрутке. Где включён режим Fixed?',
+    options: ['fg-scroll-good', 'fg-scroll-bad'],
+    correct: 0,
+    summary: 'Position: Fixed (stay in place) закрепляет шапку или таб-бар поверх прокручиваемого контента.',
+    explanation:
+      'Без настройки Fixed на вкладке Prototype шапка уезжает вверх вместе с остальными карточками, и на тесте пользователь теряет кнопку «Назад».',
+    links: [{ title: 'Figma Help: Prototype scroll and overflow behavior', url: 'https://help.figma.com/hc/en-us/articles/360039818734-Prototype-scroll-and-overflow-behavior' }],
+  },
+  {
+    id: 'pr-057',
+    track: 'figma-prototyping',
+    kind: 'multi',
+    images: true,
+    topic: 'Анимации и Smart animate',
+    text: 'Выбери все варианты, которые дадут плавную и понятную анимацию в прототипе Figma.',
+    options: ['mo-ease-out', 'fg-scroll-bad', 'fg-scroll-good', 'mo-spring-bad'],
+    correct: [0, 2],
+    summary: 'Кривая ease-out и закреплённая Fixed-шапка делают прототип похожим на живое приложение.',
+    explanation:
+      'Уезжающая при скролле навигация и чрезмерно «желейная» пружина отвлекают участников юзабилити-теста.',
+    links: [{ title: 'Figma Help: Prototype animations', url: 'https://help.figma.com/hc/en-us/articles/360051748654-Prototype-easing-and-spring-animations' }],
+  },
 ];

@@ -1184,4 +1184,35 @@ export const figmaComponentsQuestions: Question[] = [
       'Жёсткий HEX ломает переключение тем, а Detach разрывает связь с библиотекой. Слоты и Ignore auto layout сохраняют гибкость макета без разрушения структуры.',
     links: [{ title: 'Figma Help: Guide to components', url: 'https://help.figma.com/hc/en-us/articles/360038662654-Guide-to-components-in-Figma' }],
   },
+  {
+    id: 'fc-075',
+    track: 'figma-components',
+    kind: 'order',
+    topic: 'Библиотеки',
+    text: 'Расставь шаги безопасного обновления популярного компонента в командной библиотеке Figma.',
+    items: [
+      'Внести правку в главный компонент (или создать ветку в библиотеке)',
+      'Проверить на тестовых экземплярах, не слетели ли переопределения и автолейаут',
+      'Опубликовать обновление с понятным описанием в Changelog',
+      'Команды просматривают превью изменений и нажимают Update в своих файлах',
+    ],
+    summary: 'Правка → проверка переопределений → публикация с описанием → осознанное обновление в файлах.',
+    explanation:
+      'Публикация с пустым комментарием пугает продуктовых дизайнеров — они боятся нажимать Update, чтобы ничего не сломалось. Чёткий changelog строит доверие к библиотеке.',
+    links: [{ title: 'Figma Help: Publish styles and components', url: 'https://help.figma.com/hc/en-us/articles/360025508373-Publish-a-library' }],
+  },
+  {
+    id: 'fc-076',
+    track: 'figma-components',
+    kind: 'multi',
+    images: true,
+    topic: 'Слоты',
+    text: 'Выбери все экраны с грамотной архитектурой компонентов и автолейаута в Figma.',
+    options: ['fg-slot-good', 'fg-slot-bad', 'fg-fill-good', 'fg-wrap-bad'],
+    correct: [0, 2],
+    summary: 'Слоты вместо Detach и текст Fill container сохраняют компонент живым и адаптивным.',
+    explanation:
+      'Detach обрывает обновления библиотеки, а отключённый Wrap ломает карточку при добавлении чипов.',
+    links: [{ title: 'Figma Help: Guide to components', url: 'https://help.figma.com/hc/en-us/articles/360038662654-Guide-to-components-in-Figma' }],
+  },
 ];

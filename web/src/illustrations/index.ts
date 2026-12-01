@@ -1,6 +1,7 @@
 import { aiUxArt, aiUxTrackArt } from './ai-ux';
 import { darkPatternsArt, darkPatternsTrackArt } from './dark-patterns';
 import { expansionArt } from './expansion';
+import { expansion2Art } from './expansion2';
 import { figmaArt, figmaTrackArt } from './figma';
 import { handoffResponsiveArt, handoffResponsiveTrackArt } from './handoff-responsive';
 import { heuristicsArt } from './heuristics';
@@ -42,6 +43,7 @@ export const illustrations: Record<string, Illustration> = {
   ...productMetricsArt,
   ...handoffResponsiveArt,
   ...expansionArt,
+  ...expansion2Art,
   ...trackArt,
   ...platformTrackArt,
   ...wcagTrackArt,
