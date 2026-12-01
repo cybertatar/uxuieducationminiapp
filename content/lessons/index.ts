@@ -13,8 +13,10 @@ import { higLessons } from './hig';
 import { infoArchitectureLessons } from './info-architecture';
 import { materialLessons } from './material';
 import { motionUxLessons } from './motion-ux';
+import { productMetricsLessons } from './product-metrics';
 import { uiPatternsLessons } from './ui-patterns';
 import { uxLawsLessons } from './ux-laws';
+import { uxResearchLessons } from './ux-research';
 import { usabilityTestingLessons } from './usability-testing';
 import { uxWritingLessons } from './ux-writing';
 import { visualDesignLessons } from './visual-design';
@@ -32,6 +34,8 @@ export const lessons: Lesson[] = [
   ...aiUxLessons,
   ...infoArchitectureLessons,
   ...motionUxLessons,
+  ...uxResearchLessons,
+  ...productMetricsLessons,
   ...higLessons,
   ...materialLessons,
   ...wcagLessons,

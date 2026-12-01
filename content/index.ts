@@ -12,8 +12,10 @@ import { higQuestions } from './hig';
 import { infoArchitectureQuestions } from './info-architecture';
 import { materialQuestions } from './material';
 import { motionUxQuestions } from './motion-ux';
+import { productMetricsQuestions } from './product-metrics';
 import { uiPatternsQuestions } from './ui-patterns';
 import { usabilityTestingQuestions } from './usability-testing';
+import { uxResearchQuestions } from './ux-research';
 import { visualDesignQuestions } from './visual-design';
 import { wcagQuestions } from './wcag';
 import { uxLaws } from './ux-laws';
@@ -96,6 +98,20 @@ export const tracks: Track[] = [
     emoji: '🎞️',
   },
   {
+    id: 'ux-research',
+    title: 'Интервью и CJM',
+    description: '«Спроси маму», JTBD, карты пути и Service Blueprint, опросы без смещения и синтез.',
+    art: 'track-ux-research',
+    emoji: '🗣️',
+  },
+  {
+    id: 'product-metrics',
+    title: 'Метрики и A/B-тесты',
+    description: 'Воронки, активация, Retention и когорты, HEART, North Star, A/B-тесты и UX ROI.',
+    art: 'track-product-metrics',
+    emoji: '📊',
+  },
+  {
     id: 'hig',
     title: 'Apple HIG',
     description: 'Гайдлайны Apple для iOS: контролы, навигация, типографика, Liquid Glass.',
@@ -169,7 +185,7 @@ export const tracks: Track[] = [
 
 /** Разделы экрана «Темы». Каждый трек — ровно в одном разделе, порядок совпадает с tracks. */
 export const sections: Section[] = [
-  { id: 'ux', title: 'UX/UI', tracks: ['heuristics', 'ux-laws', 'ux-writing', 'usability-testing', 'visual-design', 'dark-patterns', 'ui-patterns', 'ai-ux', 'info-architecture', 'motion-ux'] },
+  { id: 'ux', title: 'UX/UI', tracks: ['heuristics', 'ux-laws', 'ux-writing', 'usability-testing', 'visual-design', 'dark-patterns', 'ui-patterns', 'ai-ux', 'info-architecture', 'motion-ux', 'ux-research', 'product-metrics'] },
   { id: 'guidelines', title: 'Гайдлайны', tracks: ['hig', 'material', 'wcag', 'handoff-responsive'] },
   { id: 'figma', title: 'Figma', tracks: ['figma-components', 'figma-props', 'figma-auto-layout', 'figma-variables', 'figma-prototyping', 'design-systems'] },
 ];
@@ -190,6 +206,8 @@ export const questions: Question[] = [
   ...aiUxQuestions,
   ...infoArchitectureQuestions,
   ...motionUxQuestions,
+  ...uxResearchQuestions,
+  ...productMetricsQuestions,
   ...figmaComponentsQuestions,
   ...figmaPropsQuestions,
   ...figmaAutoLayoutQuestions,

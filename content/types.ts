@@ -13,6 +13,8 @@ export type TrackId =
   | 'ai-ux'
   | 'info-architecture'
   | 'motion-ux'
+  | 'ux-research'
+  | 'product-metrics'
   | 'handoff-responsive'
   | 'figma-components'
   | 'figma-props'

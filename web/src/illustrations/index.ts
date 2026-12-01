@@ -9,11 +9,13 @@ import type { Illustration } from './kit';
 import { lawsArt } from './laws';
 import { motionUxArt, motionUxTrackArt } from './motion-ux';
 import { platformsArt, platformTrackArt } from './platforms';
+import { productMetricsArt, productMetricsTrackArt } from './product-metrics';
 import { prototypingArt, prototypingTrackArt } from './prototyping';
 import { researchArt, researchTrackArt } from './research';
 import { systemsArt, systemsTrackArt } from './systems';
 import { trackArt } from './tracks';
 import { uiPatternsArt, uiPatternsTrackArt } from './ui-patterns';
+import { uxResearchArt, uxResearchTrackArt } from './ux-research';
 import { visualArt, visualTrackArt } from './visual';
 import { wcagArt, wcagTrackArt } from './wcag';
 import { writingArt, writingTrackArt } from './writing';
@@ -36,6 +38,8 @@ export const illustrations: Record<string, Illustration> = {
   ...aiUxArt,
   ...infoArchitectureArt,
   ...motionUxArt,
+  ...uxResearchArt,
+  ...productMetricsArt,
   ...handoffResponsiveArt,
   ...expansionArt,
   ...trackArt,
@@ -52,5 +56,7 @@ export const illustrations: Record<string, Illustration> = {
   ...aiUxTrackArt,
   ...infoArchitectureTrackArt,
   ...motionUxTrackArt,
+  ...uxResearchTrackArt,
+  ...productMetricsTrackArt,
   ...handoffResponsiveTrackArt,
 };
