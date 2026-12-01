@@ -339,6 +339,10 @@ button.card:active:not(:disabled) {
 }
 
 .streak__count {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
   font-size: 28px;
   font-weight: 700;
   line-height: 1.1;
@@ -3326,12 +3330,12 @@ textarea.suggest__input {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin-left: 8px;
-  padding: 2px 8px;
+  margin-left: 2px;
+  padding: 2px 7px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  vertical-align: middle;
+  align-self: center;
   color: #1c7ed6;
   background: color-mix(in srgb, #4dabf7 18%, transparent);
 }
@@ -3951,8 +3955,8 @@ textarea.suggest__input {
 .tabbar__search {
   pointer-events: auto;
   flex: none;
-  width: 58px;
-  height: 58px;
+  width: 62px;
+  height: 62px;
   padding: 4px;
   border-radius: 50%;
   display: grid;
