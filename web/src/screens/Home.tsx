@@ -106,19 +106,6 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
         />
       )}
 
-      {!firstRun && learningPath && (
-        <RoadmapCard
-          profile={profile}
-          firstRun={false}
-          starting={starting}
-          onDiagnostic={() => onStart({ mode: 'diagnostic' })}
-          onOpen={() => {
-            onTab('learn');
-            window.scrollTo({ top: 0 });
-          }}
-        />
-      )}
-
       {/* Тем, кто просто решает тесты без учебника, сразу даём «Продолжить» над стриком */}
       {!firstRun && !learningPath && profile.lastTrack && <Continue profile={profile} track={profile.lastTrack} starting={starting} onStart={onStart} />}
 
@@ -163,6 +150,34 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
         <NotifyRow settings={profile.settings} onClick={onSettings} />
       </section>
 
+      {!firstRun && learningPath && (
+        <RoadmapCard
+          profile={profile}
+          firstRun={false}
+          starting={starting}
+          onDiagnostic={() => onStart({ mode: 'diagnostic' })}
+          onOpen={() => {
+            onTab('learn');
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      )}
+
+      {!firstRun && learningPath && (
+        <button className="card review diagnostic-cta" disabled={starting} onClick={() => onStart({ mode: 'diagnostic' })}>
+          <span className="review__icon diagnostic-cta__icon" aria-hidden>
+            🧭
+          </span>
+          <span className="review__body">
+            <span className="review__title">Проверить уровень</span>
+            <span className="hint">18 коротких вопросов · карта навыков и сильные стороны</span>
+          </span>
+          <span className="chevron" aria-hidden>
+            ›
+          </span>
+        </button>
+      )}
+
       {profile.reviewDue > 0 && (
         <button className="card review" disabled={starting} onClick={() => onStart({ mode: 'review' })}>
           <span className="review__icon" aria-hidden>
@@ -182,7 +197,7 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
 
       {!firstRun && learningPath && profile.lastTrack && <Continue profile={profile} track={profile.lastTrack} starting={starting} onStart={onStart} />}
 
-      {!firstRun && (
+      {!firstRun && !learningPath && (
         <button className="card review diagnostic-cta" disabled={starting} onClick={() => onStart({ mode: 'diagnostic' })}>
           <span className="review__icon diagnostic-cta__icon" aria-hidden>
             🧭
