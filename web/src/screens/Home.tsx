@@ -155,7 +155,7 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
         <ol className="week" aria-label="Активность на этой неделе">
           {streak.week.map((d, i) => (
             <li key={d.date} className={`week__day ${d.active ? 'is-active' : d.frozen ? 'is-frozen' : ''} ${d.isToday ? 'is-today' : ''}`}>
-              <span className="week__dot">{d.active ? '✓' : d.frozen ? '❄️' : ''}</span>
+              <span className="week__dot">{d.active ? '✓' : d.frozen ? '❄' : ''}</span>
               <span className="week__label">{WEEKDAYS[i]}</span>
             </li>
           ))}

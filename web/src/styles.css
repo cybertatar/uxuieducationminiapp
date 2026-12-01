@@ -3336,10 +3336,48 @@ textarea.suggest__input {
   background: color-mix(in srgb, #4dabf7 18%, transparent);
 }
 
+/* Замороженные дни стрика — зимние снежки в пару к мандаринкам */
+.week__day.is-frozen .week__dot,
+.day__dot.is-frozen {
+  position: relative;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #e4f3ff 56%, #b2d9f7 100%);
+  color: #2166a5;
+  font-weight: 700;
+  box-shadow:
+    inset 0 -2px 4px rgba(36, 102, 162, 0.28),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95),
+    0 1px 3px rgba(36, 102, 162, 0.14);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
 .week__day.is-frozen .week__dot {
-  background: color-mix(in srgb, #4dabf7 26%, var(--surface));
-  color: #1c7ed6;
   font-size: 13px;
+}
+
+.week__day.is-frozen .week__dot::before,
+.day__dot.is-frozen::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0.5L6 4L9.5 5L6 6L5 9.5L4 6L0.5 5L4 4Z' fill='%2388ccf9'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.week__day.is-frozen .week__dot::after,
+.day__dot.is-frozen::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  width: 6px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  transform: rotate(-28deg);
+  pointer-events: none;
 }
 
 .calendar__freeze {
@@ -3355,14 +3393,8 @@ textarea.suggest__input {
   line-height: 1;
 }
 
-.day__dot.is-frozen {
-  background: color-mix(in srgb, #4dabf7 32%, var(--surface));
-  color: #1c7ed6;
-  font-weight: 700;
-}
-
 .year__cell.is-frozen {
-  background: #4dabf7;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #bce1fb 70%, #7ec2f4 100%);
 }
 
 
