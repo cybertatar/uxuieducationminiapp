@@ -16,13 +16,14 @@ export interface Settings {
 export interface WeekDay {
   date: string;
   active: boolean;
+  frozen?: boolean;
   isToday: boolean;
 }
 
 export interface Profile {
   firstName: string | null;
-  /** activeDays — сколько всего дней пользователь занимался */
-  streak: { current: number; best: number; todayDone: boolean; week: WeekDay[]; activeDays: number };
+  /** activeDays — сколько всего дней пользователь занимался; freezes — сколько заморозок в запасе */
+  streak: { current: number; best: number; todayDone: boolean; week: WeekDay[]; activeDays: number; freezes: number; freezePending: boolean };
   /** attempts и correct — все ответы в теме, включая повторные: по ним считается точность. */
   tracks: { id: TrackId; total: number; answered: number; mastered: number; attempts: number; correct: number }[];
   reviewDue: number;
@@ -37,10 +38,11 @@ export interface Profile {
   settings: Settings;
 }
 
-/** День календаря занятий. active — день засчитан в стрик; answers и correct считаются с момента появления календаря. */
+/** День календаря занятий. active — день засчитан в стрик; frozen — день закрыт заморозкой; answers и correct считаются с момента появления календаря. */
 export interface HistoryDay {
   date: string;
   active: boolean;
+  frozen?: boolean;
   answers: number;
   correct: number;
 }
@@ -65,6 +67,9 @@ export interface CompleteResponse {
   current: number;
   best: number;
   extended: boolean;
+  freezes: number;
+  freezeUsed: boolean;
+  freezeEarned: boolean;
   /** Пора предложить поддержать проект: 'first' — впервые, 'again' — повторно; правило — в src/support.ts */
   offerSupport: 'first' | 'again' | null;
 }

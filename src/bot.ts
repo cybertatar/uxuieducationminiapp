@@ -552,7 +552,11 @@ export function getBot(env: Env): Bot {
       ? '✅ <b>Верно!</b>'
       : `❌ <b>Неверно.</b> Правильный ответ: ${letter(q.correct)}) ${escape(q.options[q.correct])}`;
     const links = q.links.map((l) => `📖 <a href="${l.url}">${escape(l.title)}</a>`).join('\n');
-    const streakLine = streak.extended ? `\n\n🔥 Стрик: ${days(streak.current)}` : '';
+    const streakLine = streak.extended
+      ? `\n\n🔥 Стрик: ${days(streak.current)}` +
+        (streak.frozenDates.length > 0 ? ' (❄️ заморозка спасла стрик!)' : '') +
+        (streak.freezeEarned ? ' · +1 ❄️ заморозка' : '')
+      : '';
 
     await ctx.editMessageText(
       `${questionText(q, order, 'Вопрос')}\n\n${verdict}\n<b>${escape(q.summary)}</b>\n\n` +
@@ -765,7 +769,12 @@ export async function runScheduled(env: Env, now = Date.now()) {
   for (const user of await usersDue(db, 'next_reminder_at', now)) {
     await updateUser(db, user.id, { next_reminder_at: schedule(user, now).next_reminder_at });
     if (!user.reminder_enabled || isPaused(user, now)) continue;
-    const state = { current: user.streak_current, best: user.streak_best, lastActiveDate: user.last_active_date };
+    const state = {
+      current: user.streak_current,
+      best: user.streak_best,
+      lastActiveDate: user.last_active_date,
+      freezes: user.streak_freezes,
+    };
     if (!streakAtRisk(state, today(user, now))) continue;
     try {
       await api.sendMessage(

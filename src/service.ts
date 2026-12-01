@@ -1,5 +1,5 @@
 import { correctOption, optionCount, questionById } from '../content';
-import { addActivity, addDailyAnswer, getAnswer, logAnswer, saveAnswer, updateUser, type UserRow } from './db';
+import { addActivity, addDailyAnswer, addFreezeDates, getAnswer, logAnswer, saveAnswer, updateUser, type UserRow } from './db';
 import { applyAnswer } from './review';
 import { applyActivity } from './streak';
 import { addDays, localDate, nextOccurrence } from './time';
@@ -36,13 +36,31 @@ export async function recordAnswer(
 export async function recordActivity(db: D1Database, user: UserRow, now: number) {
   const date = today(user, now);
   const s = applyActivity(
-    { current: user.streak_current, best: user.streak_best, lastActiveDate: user.last_active_date },
+    {
+      current: user.streak_current,
+      best: user.streak_best,
+      lastActiveDate: user.last_active_date,
+      freezes: user.streak_freezes,
+    },
     date,
   );
   if (s.extended) {
-    await updateUser(db, user.id, { streak_current: s.current, streak_best: s.best, last_active_date: date });
-    await addActivity(db, user.id, date);
-    Object.assign(user, { streak_current: s.current, streak_best: s.best, last_active_date: date });
+    await Promise.all([
+      updateUser(db, user.id, {
+        streak_current: s.current,
+        streak_best: s.best,
+        streak_freezes: s.freezes,
+        last_active_date: date,
+      }),
+      addActivity(db, user.id, date),
+      addFreezeDates(db, user.id, s.frozenDates),
+    ]);
+    Object.assign(user, {
+      streak_current: s.current,
+      streak_best: s.best,
+      streak_freezes: s.freezes,
+      last_active_date: date,
+    });
   }
   return s;
 }

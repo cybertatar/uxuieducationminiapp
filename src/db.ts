@@ -19,6 +19,7 @@ export interface UserRow {
   next_reminder_at: number | null;
   streak_current: number;
   streak_best: number;
+  streak_freezes: number;
   last_active_date: string | null;
   /** Предложение вопроса дня уже отправлено */
   daily_offered: number;
@@ -143,6 +144,21 @@ export async function addActivity(db: D1Database, userId: number, date: string) 
   await db.prepare('INSERT OR IGNORE INTO activity (user_id, date) VALUES (?, ?)').bind(userId, date).run();
 }
 
+export async function addFreezeDates(db: D1Database, userId: number, dates: string[]) {
+  if (dates.length === 0) return;
+  await Promise.all(
+    dates.map((d) => db.prepare('INSERT OR IGNORE INTO streak_freezes (user_id, date) VALUES (?, ?)').bind(userId, d).run()),
+  );
+}
+
+export async function frozenDates(db: D1Database, userId: number, fromDate: string): Promise<Set<string>> {
+  const { results } = await db
+    .prepare('SELECT date FROM streak_freezes WHERE user_id = ? AND date >= ?')
+    .bind(userId, fromDate)
+    .all<{ date: string }>();
+  return new Set(results.map((r) => r.date));
+}
+
 export async function addDailyAnswer(db: D1Database, userId: number, date: string, correct: boolean) {
   await db
     .prepare(
@@ -153,21 +169,27 @@ export async function addDailyAnswer(db: D1Database, userId: number, date: strin
     .run();
 }
 
-/** Все дни с занятиями или ответами начиная с fromDate: засчитан ли день в стрик и сколько было ответов */
+/** Все дни с занятиями, заморозками или ответами начиная с fromDate */
 export async function history(db: D1Database, userId: number, fromDate: string) {
-  const [active, stats] = await Promise.all([
+  const [active, freezes, stats] = await Promise.all([
     db.prepare('SELECT date FROM activity WHERE user_id = ? AND date >= ?').bind(userId, fromDate).all<{ date: string }>(),
+    db.prepare('SELECT date FROM streak_freezes WHERE user_id = ? AND date >= ?').bind(userId, fromDate).all<{ date: string }>(),
     db
       .prepare('SELECT date, answers, correct FROM daily_stats WHERE user_id = ? AND date >= ?')
       .bind(userId, fromDate)
       .all<{ date: string; answers: number; correct: number }>(),
   ]);
-  const days = new Map<string, { date: string; active: boolean; answers: number; correct: number }>();
+  const days = new Map<string, { date: string; active: boolean; frozen?: boolean; answers: number; correct: number }>();
   for (const r of stats.results) days.set(r.date, { date: r.date, active: false, answers: r.answers, correct: r.correct });
   for (const r of active.results) {
     const d = days.get(r.date);
     if (d) d.active = true;
     else days.set(r.date, { date: r.date, active: true, answers: 0, correct: 0 });
+  }
+  for (const r of freezes.results) {
+    const d = days.get(r.date);
+    if (d) d.frozen = true;
+    else days.set(r.date, { date: r.date, active: false, frozen: true, answers: 0, correct: 0 });
   }
   return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
 }

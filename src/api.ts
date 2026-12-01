@@ -11,6 +11,7 @@ import {
   addReport,
   addSuggestion,
   donatedTotal,
+  frozenDates,
   getAnswers,
   history,
   lastDonationAt,
@@ -34,7 +35,7 @@ import { pickReviewSession, pickTrackSession, pickWarmupSession } from './select
 import { decodeShareImage, shareCaption, shareContent, sharePlainText } from './share';
 import { weakTopics } from './stats';
 import { pauseUntil, recordActivity, recordAnswer, today, updateSettings } from './service';
-import { visibleStreak } from './streak';
+import { streakFreezePending, visibleStreak } from './streak';
 import { addDays, isValidTime, isValidTimeZone } from './time';
 
 type Ctx = { Bindings: Env; Variables: { user: UserRow } };
@@ -76,18 +77,24 @@ api.get('/me', async (c) => {
   // Неделя с понедельника, как в календаре
   const weekday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
   const monday = addDays(date, -weekday);
-  const [active, activeDays, read, donated] = await Promise.all([
+  const [active, frozen, activeDays, read, donated] = await Promise.all([
     activityDates(c.env.DB, user.id, monday),
+    frozenDates(c.env.DB, user.id, monday),
     activityCount(c.env.DB, user.id),
     lessonsRead(c.env.DB, user.id),
     donatedTotal(c.env.DB, user.id),
   ]);
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(monday, i);
-    return { date: d, active: active.has(d), isToday: d === date };
+    return { date: d, active: active.has(d), frozen: frozen.has(d) || undefined, isToday: d === date };
   });
 
-  const streakState = { current: user.streak_current, best: user.streak_best, lastActiveDate: user.last_active_date };
+  const streakState = {
+    current: user.streak_current,
+    best: user.streak_best,
+    lastActiveDate: user.last_active_date,
+    freezes: user.streak_freezes,
+  };
   const profile: Profile = {
     firstName: user.first_name,
     streak: {
@@ -96,6 +103,8 @@ api.get('/me', async (c) => {
       todayDone: user.last_active_date === date,
       week,
       activeDays,
+      freezes: user.streak_freezes,
+      freezePending: streakFreezePending(streakState, date),
     },
     tracks: [...trackById.keys()].map((id) => {
       const pool = questionsByTrack(id);
@@ -220,7 +229,15 @@ api.post('/session/complete', async (c) => {
   const offerSupport = shouldOfferSupport({ sessionsDone, offeredAt: user.support_offered_at, donatedAt }, now);
   // После первой сессии бот предлагает вопрос дня в чате — в фоне, чтобы не задерживать экран результатов
   c.executionCtx.waitUntil(offerDailyQuestion(c.env.DB, new Api(c.env.BOT_TOKEN), user));
-  const res: CompleteResponse = { current: s.current, best: s.best, extended: s.extended, offerSupport };
+  const res: CompleteResponse = {
+    current: s.current,
+    best: s.best,
+    extended: s.extended,
+    freezes: s.freezes,
+    freezeUsed: s.frozenDates.length > 0,
+    freezeEarned: s.freezeEarned,
+    offerSupport,
+  };
   return c.json(res);
 });
 

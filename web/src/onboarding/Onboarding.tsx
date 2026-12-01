@@ -28,6 +28,8 @@ const profile: Profile = {
     best: 0,
     todayDone: false,
     activeDays: 0,
+    freezes: 1,
+    freezePending: false,
     week: ['20', '21', '22', '23', '24', '25', '26'].map((d) => ({ date: `2026-10-${d}`, active: false, isToday: d === '22' })),
   },
   tracks: [...trackById.keys()].map((id) => ({ id, total: 40, answered: 0, mastered: 0, attempts: 0, correct: 0 })),
@@ -272,6 +274,8 @@ export function Onboarding() {
                 onStart={() => {}}
                 learnSection="ux"
                 onLearnSection={() => {}}
+                learnQuery=""
+                onLearnQuery={() => {}}
                 onLearnTrack={() => {}}
                 onLesson={() => {}}
                 onSettings={() => {}}

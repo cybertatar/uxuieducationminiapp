@@ -3,10 +3,11 @@ import { createHmac } from 'node:crypto';
 import { validateInitData } from '../src/auth';
 import { applyAnswer } from '../src/review';
 import { pickDailyQuestion, pickTrackSession, pickWarmupSession } from '../src/select';
-import { applyActivity, streakAtRisk, visibleStreak } from '../src/streak';
+import { applyActivity, streakAtRisk, streakFreezePending, visibleStreak } from '../src/streak';
+import { searchLessons } from '../src/lesson-search';
 import { addDays, localDate, nextOccurrence, zonedToUtc } from '../src/time';
 import { plural } from '../src/bot';
-import { questionById, questions, questionsByTrack, sections, warmupPool, type ChoiceQuestion, type OrderQuestion, type Question, type TrackId } from '../content';
+import { lessons, questionById, questions, questionsByTrack, sections, trackById, warmupPool, type ChoiceQuestion, type OrderQuestion, type Question, type TrackId } from '../content';
 import { REPORT_COMMENT_MAX, REPORT_REASONS } from '../src/api-types';
 import { parseReport, reportText, type ReportRow } from '../src/reports';
 import { authorName, nextQuestionId, normalizeSource, parseSuggestion, questionSnippet, suggestionText, type SuggestionRow } from '../src/suggestions';
@@ -63,6 +64,55 @@ describe('streak', () => {
     expect(streakAtRisk(s(5, '2026-05-09'), '2026-05-10')).toBe(true);
     expect(streakAtRisk(s(5, '2026-05-10'), '2026-05-10')).toBe(false);
     expect(streakAtRisk(s(0, null), '2026-05-10')).toBe(false);
+  });
+  it('заморозка спасает стрик после пропуска одного дня и сохраняет дату пропуска', () => {
+    const state = { current: 5, best: 5, lastActiveDate: '2026-05-08', freezes: 1 };
+    expect(visibleStreak(state, '2026-05-10')).toBe(5);
+    expect(streakFreezePending(state, '2026-05-10')).toBe(true);
+    expect(streakAtRisk(state, '2026-05-10')).toBe(true);
+
+    const res = applyActivity(state, '2026-05-10');
+    expect(res).toMatchObject({ current: 6, best: 6, freezes: 0, extended: true, frozenDates: ['2026-05-09'], freezeEarned: false });
+  });
+  it('если пропущено больше дней, чем заморозок, стрик сгорает, а заморозки не тратятся', () => {
+    const state = { current: 5, best: 5, lastActiveDate: '2026-05-07', freezes: 1 };
+    expect(visibleStreak(state, '2026-05-10')).toBe(0);
+    expect(streakFreezePending(state, '2026-05-10')).toBe(false);
+    expect(applyActivity(state, '2026-05-10')).toMatchObject({ current: 1, best: 5, freezes: 1, frozenDates: [] });
+  });
+  it('каждые 7 дней подряд дают +1 заморозку, но не больше 2', () => {
+    expect(applyActivity({ current: 6, best: 6, lastActiveDate: '2026-05-09', freezes: 1 }, '2026-05-10')).toMatchObject({
+      current: 7,
+      freezes: 2,
+      freezeEarned: true,
+    });
+    expect(applyActivity({ current: 6, best: 6, lastActiveDate: '2026-05-09', freezes: 2 }, '2026-05-10')).toMatchObject({
+      current: 7,
+      freezes: 2,
+      freezeEarned: false,
+    });
+  });
+});
+
+describe('поиск по учебнику', () => {
+  it('находит уроки по заголовку, терминам и с уравниванием ё/е', () => {
+    const fitts = searchLessons('Фиттс', lessons, trackById);
+    expect(fitts.length).toBeGreaterThan(0);
+    expect(fitts[0].lesson.title.toLowerCase()).toContain('фиттс');
+
+    const withYo = searchLessons('тёмн', lessons, trackById);
+    const withYe = searchLessons('темн', lessons, trackById);
+    expect(withYo.length).toBeGreaterThan(0);
+    expect(withYo.map((h) => h.lesson.id)).toEqual(withYe.map((h) => h.lesson.id));
+  });
+
+  it('требует совпадения всех слов и возвращает пустой список для пустого запроса', () => {
+    expect(searchLessons('   ', lessons, trackById)).toEqual([]);
+    expect(searchLessons('абракадабра12345', lessons, trackById)).toEqual([]);
+    const single = searchLessons('контраст', lessons, trackById);
+    const multi = searchLessons('контраст wcag', lessons, trackById);
+    expect(multi.length).toBeGreaterThan(0);
+    expect(multi.length).toBeLessThanOrEqual(single.length);
   });
 });
 

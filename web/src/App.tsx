@@ -33,7 +33,7 @@ type Screen =
   | { name: 'quiz'; session: SessionMode; questionIds: string[] }
   | { name: 'result'; session: SessionMode; result: QuizResult }
   | { name: 'learn-track'; track: TrackId }
-  | { name: 'lesson'; id: string }
+  | { name: 'lesson'; id: string; back?: 'home' }
   | { name: 'settings' }
   | { name: 'calendar' }
   | { name: 'support' }
@@ -80,6 +80,7 @@ export function App() {
   const [section, setSection] = useState<SectionFilter>(() => loadPref<SectionFilter>(SECTION_KEY, 'all'));
   // Неизвестный раздел пейджер сам заменит первым
   const [learnSection, setLearnSection] = useState<SectionId>(() => loadPref<SectionId>(LEARN_KEY, learnSections[0].id));
+  const [learnQuery, setLearnQuery] = useState('');
 
   const refresh = useCallback(() => {
     api
@@ -118,7 +119,7 @@ export function App() {
     window.scrollTo({ top: 0 });
   };
 
-  const openLesson = (id: string) => setScreen({ name: 'lesson', id });
+  const openLesson = (id: string, back?: 'home') => setScreen({ name: 'lesson', id, back });
   const openSuggest = (back: Screen, track?: TrackId) => {
     setScreen({ name: 'suggest', track, back });
     window.scrollTo({ top: 0 });
@@ -191,7 +192,7 @@ export function App() {
             lesson={lesson}
             read={profile?.lessonsRead.includes(lesson.id) ?? false}
             starting={starting}
-            onBack={() => openLearnTrack(lesson.track)}
+            onBack={() => (screen.back === 'home' ? setScreen({ name: 'home' }) : openLearnTrack(lesson.track))}
             onRead={() => markRead(lesson.id)}
             onPractice={() => start({ mode: 'lesson', lesson: lesson.id })}
           />
@@ -273,6 +274,8 @@ export function App() {
               setLearnSection(s);
               savePref(LEARN_KEY, s);
             }}
+            learnQuery={learnQuery}
+            onLearnQuery={setLearnQuery}
             onLearnTrack={openLearnTrack}
             onStart={start}
             onLesson={openLesson}

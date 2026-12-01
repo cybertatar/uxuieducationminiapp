@@ -121,7 +121,17 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
               {shownStreak} {days(shownStreak)} подряд{streak.extended ? '!' : ''}
             </b>
             <br />
-            <span className="hint">{streak.extended ? 'День в копилке!' : 'Сегодня уже в зачёте — приходи завтра'}</span>
+            <span className="hint">
+              {streak.extended
+                ? streak.freezeUsed && streak.freezeEarned
+                  ? '❄️ Заморозка спасла стрик, и ты получил +1 новую!'
+                  : streak.freezeUsed
+                    ? '❄️ Заморозка спасла стрик! День в копилке.'
+                    : streak.freezeEarned
+                      ? 'День в копилке! +1 ❄️ заморозка в запас.'
+                      : 'День в копилке!'
+                : 'Сегодня уже в зачёте — приходи завтра'}
+            </span>
           </span>
         </div>
       )}

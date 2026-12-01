@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import type { HistoryDay, HistoryResponse, Profile } from '../../../src/api-types';
 import { addMonths, dayLevel, monthGrid, monthOf, summarize, yearWeeks, type YearMonth } from '../../../src/calendar';
+import { FREEZE_EARN_EVERY, MAX_FREEZES } from '../../../src/streak';
 import { addDays } from '../../../src/time';
 import { api } from '../api';
 import { BackButton } from '../buttons';
@@ -72,21 +73,38 @@ export function Calendar({ profile, onBack, onSettings }: Props) {
 }
 
 function StreakTiles({ profile }: { profile: Profile }) {
-  const { current, best, activeDays } = profile.streak;
+  const { current, best, activeDays, freezes, freezePending } = profile.streak;
   const tiles: [string, string][] = [
     [`${current}`, `${days(current)} подряд`],
     [`${best}`, 'рекорд стрика'],
     [`${activeDays}`, `${days(activeDays)} занятий`],
   ];
   return (
-    <dl className="calendar__tiles">
-      {tiles.map(([value, label]) => (
-        <div key={label} className="stats__tile">
-          <dt className="hint">{label}</dt>
-          <dd>{value}</dd>
+    <>
+      <dl className="calendar__tiles">
+        {tiles.map(([value, label]) => (
+          <div key={label} className="stats__tile">
+            <dt className="hint">{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="card calendar__freeze">
+        <span className="calendar__freeze-icon" aria-hidden>
+          ❄️
+        </span>
+        <div>
+          <b>
+            Заморозки: {freezes} из {MAX_FREEZES}
+          </b>
+          <div className="hint">
+            {freezePending
+              ? 'Заморозка держит стрик после пропуска — позанимайся сегодня, чтобы он не сгорел.'
+              : `Спасают стрик при пропуске дня. +1 за каждые ${FREEZE_EARN_EVERY} дней подряд.`}
+          </div>
         </div>
-      ))}
-    </dl>
+      </div>
+    </>
   );
 }
 
@@ -119,7 +137,10 @@ function MonthCard({ data }: { data: HistoryResponse }) {
   const monthDays = grid.flat().filter((d): d is string => !!d).map((d) => byDate.get(d)).filter((d): d is HistoryDay => !!d);
   const total = summarize(monthDays);
   const pick = selected ? byDate.get(selected) : undefined;
-  const active = (d: string | null) => !!d && !!byDate.get(d)?.active;
+  const inStreak = (d: string | null) => {
+    const info = d ? byDate.get(d) : undefined;
+    return !!(info?.active || info?.frozen);
+  };
 
   return (
     <section className="card month" aria-label="Месяц" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -146,14 +167,16 @@ function MonthCard({ data }: { data: HistoryResponse }) {
               if (!d) return <span key={j} className="day day--empty" role="gridcell" />;
               const info = byDate.get(d);
               const level = dayLevel(info);
-              // Дни стрика подряд соединены полосой, как цепочка
-              const chainPrev = info?.active && active(addDays(d, -1)) && j > 0;
-              const chainNext = info?.active && active(addDays(d, 1)) && j < 6;
-              const label = `${longDate(d)}: ${info?.active ? 'день засчитан' : 'не засчитан'}${info?.answers ? `, ${info.answers} ${answersWord(info.answers)}` : ''}`;
+              // Дни стрика подряд соединены полосой, как цепочка (включая замороженные)
+              const linked = !!(info?.active || info?.frozen);
+              const chainPrev = linked && inStreak(addDays(d, -1)) && j > 0;
+              const chainNext = linked && inStreak(addDays(d, 1)) && j < 6;
+              const statusLabel = info?.active ? 'день засчитан' : info?.frozen ? 'заморозка стрика' : 'не засчитан';
+              const label = `${longDate(d)}: ${statusLabel}${info?.answers ? `, ${info.answers} ${answersWord(info.answers)}` : ''}`;
               return (
                 <span key={d} role="gridcell" className={`day ${chainPrev ? 'chain-prev' : ''} ${chainNext ? 'chain-next' : ''}`}>
                   <button
-                    className={`day__dot level-${level} ${d === data.today ? 'is-today' : ''} ${d === selected ? 'is-selected' : ''} ${d > data.today ? 'is-future' : ''}`}
+                    className={`day__dot ${info?.frozen && !info?.active ? 'is-frozen' : `level-${level}`} ${d === data.today ? 'is-today' : ''} ${d === selected ? 'is-selected' : ''} ${d > data.today ? 'is-future' : ''}`}
                     disabled={d > data.today}
                     aria-label={label}
                     aria-pressed={d === selected}
@@ -171,7 +194,7 @@ function MonthCard({ data }: { data: HistoryResponse }) {
         {selected ? (
           <>
             <b>{longDate(selected)}</b>
-            {pick?.active ? ' · в зачёте' : ' · без занятий'}
+            {pick?.active ? ' · в зачёте' : pick?.frozen ? ' · ❄️ заморозка' : ' · без занятий'}
             {pick?.answers ? ` · ${pick.answers} ${answersWord(pick.answers)}, ${percent(pick.correct / pick.answers)} верных` : ''}
           </>
         ) : total.activeDays === 0 && total.answers === 0 ? (
@@ -220,9 +243,11 @@ function YearCard({ data }: { data: HistoryResponse }) {
         <div className="year__grid" role="img" aria-label={`Карта занятий за год: ${year.activeDays} ${plural(year.activeDays, 'день', 'дня', 'дней')} с занятиями`}>
           {weeks.map((w, i) => (
             <div key={i} className="year__week">
-              {w.map((d, j) => (
-                <span key={j} className={`year__cell ${d ? `level-${dayLevel(byDate.get(d))}` : 'is-empty'} ${d === data.today ? 'is-today' : ''}`} />
-              ))}
+              {w.map((d, j) => {
+                const info = d ? byDate.get(d) : undefined;
+                const tone = !d ? 'is-empty' : info?.frozen && !info?.active ? 'is-frozen' : `level-${dayLevel(info)}`;
+                return <span key={j} className={`year__cell ${tone} ${d === data.today ? 'is-today' : ''}`} />;
+              })}
             </div>
           ))}
         </div>
