@@ -7,9 +7,12 @@ import { figmaComponentsLessons } from './figma-components';
 import { figmaPropsLessons } from './figma-props';
 import { figmaPrototypingLessons } from './figma-prototyping';
 import { figmaVariablesLessons } from './figma-variables';
+import { handoffResponsiveLessons } from './handoff-responsive';
 import { heuristicsLessons } from './heuristics';
 import { higLessons } from './hig';
+import { infoArchitectureLessons } from './info-architecture';
 import { materialLessons } from './material';
+import { motionUxLessons } from './motion-ux';
 import { uiPatternsLessons } from './ui-patterns';
 import { uxLawsLessons } from './ux-laws';
 import { usabilityTestingLessons } from './usability-testing';
@@ -27,9 +30,12 @@ export const lessons: Lesson[] = [
   ...darkPatternsLessons,
   ...uiPatternsLessons,
   ...aiUxLessons,
+  ...infoArchitectureLessons,
+  ...motionUxLessons,
   ...higLessons,
   ...materialLessons,
   ...wcagLessons,
+  ...handoffResponsiveLessons,
   ...figmaComponentsLessons,
   ...figmaPropsLessons,
   ...figmaAutoLayoutLessons,

@@ -431,4 +431,79 @@ export const expansionArt: Record<string, Illustration> = {
   'fg-var-alias-bad': ill(240, 152, 'Заливка кнопки жёстким HEX-кодом без переменной', figmaVarAlias(false)),
   'fg-slot-good': ill(240, 154, 'Модальное окно со слотом Instance swap, сохраняющее связь с библиотекой', figmaSlotVsDetach(true)),
   'fg-slot-bad': ill(240, 154, 'Оторванный от библиотеки экземпляр (Detach instance)', figmaSlotVsDetach(false)),
+
+  // Heuristics, Usability Testing, Figma Props
+  'h-settings-spot-2': ill(
+    320,
+    314,
+    'Экран настроек с тремя нарушениями эвристик: нет кнопки Назад, непонятный код ERR_502 и удаление аккаунта без подтверждения',
+    screen(20, 10, 280, 294) +
+      // Зона 1: нет кнопки назад / выхода в шапке
+      title(36, 36, 'Настройки (нет «Назад»)', 11.5) +
+      path('M20 48H300', 'divider') +
+      // Зона 2: баннер с непонятным кодом ошибки
+      rect(36, 106, 248, 42, 'danger', 8) +
+      text(48, 124, 'Сбой: ERR_502_BAD_GATEWAY', { size: 9.5, weight: 700, cls: 'on-accent' }) +
+      text(48, 138, 'Обратитесь к администратору', { size: 8, cls: 'on-accent' }) +
+      // Зона 3: мгновенное удаление аккаунта рядом с «Сохранить» без подтверждения
+      button(36, 224, 118, 32, 'Удалить аккаунт', 'danger') +
+      button(166, 224, 118, 32, 'Сохранить') +
+      text(160, 274, 'Удаляет аккаунт сразу по первому тапу', { size: 8, cls: 'muted', anchor: 'middle' }),
+    {
+      noBack: [28, 18, 264, 34],
+      errCode: [32, 102, 256, 50],
+      instantDelete: [32, 220, 126, 40],
+    },
+  ),
+  'ut-task-good': ill(
+    240,
+    148,
+    'Реалистичное задание теста без подсказок интерфейса',
+    screen(12, 8, 216, 132, 12) +
+      title(24, 30, 'Задание для участника', 10.5) +
+      card(24, 42, 192, 74, 8) +
+      text(34, 60, 'Вы ищете кроссовки для бега', { size: 9, cls: 'ink' }) +
+      text(34, 74, '42 размера до 7 000 ₽.', { size: 9, cls: 'ink' }) +
+      text(34, 92, 'Покажите, как вы выберете', { size: 9, cls: 'ink' }) +
+      text(34, 106, 'подходящую пару.', { size: 9, cls: 'ink' }),
+  ),
+  'ut-task-bad': ill(
+    240,
+    148,
+    'Наводящее задание теста, диктующее конкретные кнопки',
+    screen(12, 8, 216, 132, 12) +
+      title(24, 30, 'Задание для участника', 10.5) +
+      card(24, 42, 192, 74, 8) +
+      text(34, 60, 'Нажмите зелёную кнопку', { size: 9, cls: 'danger' }) +
+      text(34, 74, '«Фильтры», откройте «Размер»', { size: 9, cls: 'danger' }) +
+      text(34, 92, 'и выберите 42, затем отсортируйте', { size: 9, cls: 'danger' }) +
+      text(34, 106, 'по цене.', { size: 9, cls: 'danger' }),
+    {
+      leading: [24, 42, 192, 74],
+    },
+  ),
+  'fp-props-good': ill(
+    240,
+    152,
+    'Компактный компонент кнопки: 6 вариантов + Boolean Show icon + Instance swap',
+    screen(12, 8, 216, 136, 12) +
+      title(24, 28, 'Button (6 вариантов)', 10.5) +
+      card(24, 38, 192, 86, 8) +
+      text(34, 56, 'Variant: Type (Primary / Secondary)', { size: 8.5, cls: 'ink' }) +
+      text(34, 72, 'Variant: State (Default / Hover / Off)', { size: 8.5, cls: 'ink' }) +
+      text(34, 90, 'Boolean: Show icon ✓', { size: 8.5, weight: 700, cls: 'accent' }) +
+      text(34, 106, 'Instance swap: Icon ◇', { size: 8.5, weight: 700, cls: 'accent' }),
+  ),
+  'fp-props-bad': ill(
+    240,
+    152,
+    'Раздутый компонент кнопки на 48 вариантов из-за дублирования HasIcon и каждой иконки',
+    screen(12, 8, 216, 136, 12) +
+      title(24, 28, 'Button (48 вариантов)', 10.5) +
+      card(24, 38, 192, 86, 8) +
+      text(34, 56, 'Type × State × HasIcon=Yes/No', { size: 8.5, cls: 'danger' }) +
+      text(34, 72, '× Icon=Plus/Check/Trash/Arrow', { size: 8.5, cls: 'danger' }) +
+      text(34, 94, 'Комбинаторный взрыв:', { size: 8.5, weight: 700, cls: 'ink' }) +
+      text(34, 108, 'тяжело обновлять и искать', { size: 8, cls: 'muted' }),
+  ),
 };

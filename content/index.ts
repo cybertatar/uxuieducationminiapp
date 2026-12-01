@@ -6,9 +6,12 @@ import { figmaComponentsQuestions } from './figma-components';
 import { figmaPropsQuestions } from './figma-props';
 import { figmaPrototypingQuestions } from './figma-prototyping';
 import { figmaVariablesQuestions } from './figma-variables';
+import { handoffResponsiveQuestions } from './handoff-responsive';
 import { heuristics } from './heuristics';
 import { higQuestions } from './hig';
+import { infoArchitectureQuestions } from './info-architecture';
 import { materialQuestions } from './material';
+import { motionUxQuestions } from './motion-ux';
 import { uiPatternsQuestions } from './ui-patterns';
 import { usabilityTestingQuestions } from './usability-testing';
 import { visualDesignQuestions } from './visual-design';
@@ -79,6 +82,20 @@ export const tracks: Track[] = [
     emoji: '✨',
   },
   {
+    id: 'info-architecture',
+    title: 'Инфоархитектура',
+    description: 'Глубина меню, хлебные крошки, карточная сортировка, tree testing и ярлыки.',
+    art: 'track-info-architecture',
+    emoji: '🗺️',
+  },
+  {
+    id: 'motion-ux',
+    title: 'Моушн и отклик',
+    description: 'Тайминги, кривые ускорения, непрерывность, микровзаимодействия и reduced motion.',
+    art: 'track-motion-ux',
+    emoji: '🎞️',
+  },
+  {
     id: 'hig',
     title: 'Apple HIG',
     description: 'Гайдлайны Apple для iOS: контролы, навигация, типографика, Liquid Glass.',
@@ -98,6 +115,13 @@ export const tracks: Track[] = [
     description: 'WCAG 2.2, уровень AA: контраст, цвет, размеры целей, фокус, формы, анимации.',
     art: 'track-wcag',
     emoji: '♿',
+  },
+  {
+    id: 'handoff-responsive',
+    title: 'Адаптив и хэндофф',
+    description: 'Брейкпоинты, крайние состояния, Hover/Focus/Loading, rem/dvh и передача в код.',
+    art: 'track-handoff-responsive',
+    emoji: '📐',
   },
   {
     id: 'figma-components',
@@ -145,8 +169,8 @@ export const tracks: Track[] = [
 
 /** Разделы экрана «Темы». Каждый трек — ровно в одном разделе, порядок совпадает с tracks. */
 export const sections: Section[] = [
-  { id: 'ux', title: 'UX/UI', tracks: ['heuristics', 'ux-laws', 'ux-writing', 'usability-testing', 'visual-design', 'dark-patterns', 'ui-patterns', 'ai-ux'] },
-  { id: 'guidelines', title: 'Гайдлайны', tracks: ['hig', 'material', 'wcag'] },
+  { id: 'ux', title: 'UX/UI', tracks: ['heuristics', 'ux-laws', 'ux-writing', 'usability-testing', 'visual-design', 'dark-patterns', 'ui-patterns', 'ai-ux', 'info-architecture', 'motion-ux'] },
+  { id: 'guidelines', title: 'Гайдлайны', tracks: ['hig', 'material', 'wcag', 'handoff-responsive'] },
   { id: 'figma', title: 'Figma', tracks: ['figma-components', 'figma-props', 'figma-auto-layout', 'figma-variables', 'figma-prototyping', 'design-systems'] },
 ];
 
@@ -156,6 +180,7 @@ export const questions: Question[] = [
   ...higQuestions,
   ...materialQuestions,
   ...wcagQuestions,
+  ...handoffResponsiveQuestions,
   ...designSystemsQuestions,
   ...uxWritingQuestions,
   ...usabilityTestingQuestions,
@@ -163,6 +188,8 @@ export const questions: Question[] = [
   ...darkPatternsQuestions,
   ...uiPatternsQuestions,
   ...aiUxQuestions,
+  ...infoArchitectureQuestions,
+  ...motionUxQuestions,
   ...figmaComponentsQuestions,
   ...figmaPropsQuestions,
   ...figmaAutoLayoutQuestions,

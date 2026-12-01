@@ -244,6 +244,77 @@ export const darkPatternsArt: Record<string, Illustration> = {
   'dp-urgency': ill(320, 234, 'Карточка товара с навязчивой плашкой «Осталась 1 пара! Купили 19 раз за час»', fakeUrgencyCard(), {
     urgency: [32, 128, 256, 36],
   }),
+  'dp-compare-bad': ill(
+    240,
+    158,
+    'Два тарифа с разными единицами измерения: один за неделю, другой за год — сложно сравнить',
+    screen(12, 8, 216, 142, 12) +
+      title(24, 28, 'Выберите тариф', 11) +
+      card(24, 38, 90, 96, 8) +
+      text(69, 56, 'Старт', { size: 9.5, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(69, 76, '149 ₽', { size: 12, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(69, 90, 'в неделю', { size: 8, cls: 'danger', anchor: 'middle' }) +
+      text(69, 108, '≈ 7 748 ₽/год', { size: 7.5, cls: 'muted', anchor: 'middle' }) +
+      card(126, 38, 90, 96, 8) +
+      text(171, 56, 'Про', { size: 9.5, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(171, 76, '4 990 ₽', { size: 12, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(171, 90, 'за 12 мес.', { size: 8, cls: 'muted', anchor: 'middle' }) +
+      text(171, 108, '≈ 416 ₽/мес', { size: 7.5, cls: 'muted', anchor: 'middle' }),
+  ),
+  'dp-compare-good': ill(
+    240,
+    158,
+    'Два тарифа в одинаковых единицах — цена в месяц видна сразу для обоих',
+    screen(12, 8, 216, 142, 12) +
+      title(24, 28, 'Выберите тариф', 11) +
+      card(24, 38, 90, 96, 8) +
+      text(69, 56, 'Старт', { size: 9.5, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(69, 76, '645 ₽/мес', { size: 11, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(69, 92, 'помесячно', { size: 8, cls: 'muted', anchor: 'middle' }) +
+      card(126, 38, 90, 96, 8) +
+      text(171, 56, 'Про', { size: 9.5, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(171, 76, '416 ₽/мес', { size: 11, weight: 700, cls: 'accent', anchor: 'middle' }) +
+      text(171, 92, '4 990 ₽/год', { size: 8, cls: 'muted', anchor: 'middle' }),
+  ),
+  'dp-privacy-bad': ill(
+    320,
+    224,
+    'Экран приватности, где «Публичный профиль» и «Передача партнёрам» включены по умолчанию',
+    phone(20, 10, 280, 204, 'Приватность') +
+      card(36, 44, 248, 44, 8) +
+      text(46, 63, 'Передавать данные 80 партнёрам', { size: 9, cls: 'ink' }) +
+      text(46, 77, 'Включено по умолчанию', { size: 8, cls: 'danger' }) +
+      rect(246, 56, 28, 16, 'accent', 8) +
+      circle(266, 64, 6, 'on-accent') +
+      card(36, 100, 248, 44, 8) +
+      text(46, 119, 'Показывать телефон в поиске', { size: 9, cls: 'ink' }) +
+      text(46, 133, 'Включено по умолчанию', { size: 8, cls: 'danger' }) +
+      rect(246, 112, 28, 16, 'accent', 8) +
+      circle(266, 120, 6, 'on-accent') +
+      button(36, 160, 248, 30, 'Продолжить'),
+    {
+      partners: [32, 40, 256, 52],
+    },
+  ),
+  'dp-fake-close': ill(
+    320,
+    220,
+    'Рекламный баннер с поддельным крестиком, который ведёт на сайт рекламодателя',
+    phone(20, 10, 280, 200, 'Статья') +
+      scrim(20, 10, 280, 200, 14) +
+      card(40, 42, 240, 136, 10) +
+      // Фейковый крестик справа сверху
+      circle(264, 58, 9, 'danger') +
+      icon('close', 258, 52, 12, 'stroke-on-accent') +
+      title(54, 72, 'Выиграйте смартфон!', 12) +
+      text(54, 90, 'Нажатие на × открывает рекламу.', { size: 8.5, cls: 'danger' }) +
+      text(54, 104, 'Настоящее закрытие появится', { size: 8.5, cls: 'muted' }) +
+      text(54, 118, 'через 10 секунд внизу слева.', { size: 8.5, cls: 'muted' }) +
+      button(54, 136, 212, 28, 'Забрать приз'),
+    {
+      fakeX: [248, 42, 32, 32],
+    },
+  ),
 };
 
 export const darkPatternsTrackArt: Record<string, Illustration> = {
