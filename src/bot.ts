@@ -1,5 +1,5 @@
 import { Api, Bot, GrammyError, InlineKeyboard, type Context } from 'grammy';
-import { isTextOnly, questionById, questions, questionsByTrack, sections, trackById, type ChoiceQuestion, type Question } from '../content';
+import { isTextOnly, questionById, questions, questionsByTrack, sections, trackById, type ChoiceQuestion, type Question, type TrackId } from '../content';
 import { DONATE_AMOUNTS, DONATE_LINKS } from './api-types';
 import {
   addDonation,
@@ -11,6 +11,7 @@ import {
   getReport,
   getSuggestion,
   getUser,
+  hardestQuestions,
   moveSuggestion,
   parseSource,
   questionStats,
@@ -26,6 +27,7 @@ import {
   type UserRow,
 } from './db';
 import type { Env } from './env';
+import { HARDEST_LIMIT, HARDEST_THRESHOLDS, hardestText, parseHardestArgs } from './hardest';
 import { reportText, type ReportRow } from './reports';
 import { pickDailyQuestion } from './select';
 import { authorName, nextQuestionId, questionSnippet, suggestionText, type SuggestionRow, type SuggestionStatus } from './suggestions';
@@ -436,6 +438,47 @@ export function getBot(env: Env): Bot {
     await ctx.answerCallbackQuery(prefix.split('\n')[0] || 'Обновил');
     const { text, kb } = await pinSupportStatus(prefix);
     await ctx.editMessageText(text, { reply_markup: kb }).catch(() => {
+      // Текст не изменился — Telegram отвечает ошибкой, это не страшно
+    });
+  });
+
+  /**
+   * /hardest [порог] [тема] — самые сложные и проблемные вопросы для автора.
+   * Ловим регуляркой, как и /pinsupport, чтобы скопированная команда без отметки bot_command тоже срабатывала.
+   */
+  async function hardestPanel(minAttempts: number, track: TrackId | null) {
+    // По теме фильтруем в памяти (тема живёт в content/, а не в БД); без фильтра берём с запасом на удалённые id
+    const rows = await hardestQuestions(db, minAttempts, track ? 1000 : HARDEST_LIMIT + 20);
+    const text = hardestText(rows, { minAttempts, track, questionById, trackById });
+    const kb = new InlineKeyboard();
+    for (const t of HARDEST_THRESHOLDS) {
+      kb.text(t === minAttempts ? `• ≥ ${t} •` : `≥ ${t}`, `h:${t}:${track ?? ''}`);
+    }
+    kb.row().text('Обновить', `h:${minAttempts}:${track ?? ''}`);
+    if (track) kb.text('Все темы', `h:${minAttempts}:`);
+    return { text, kb };
+  }
+
+  bot.hears(/^\/hardest(?:@\w+)?(?:\s+(.+))?\s*$/i, async (ctx) => {
+    if (ctx.from?.username?.toLowerCase() !== OWNER_USERNAME) return;
+    const { minAttempts, track, unknownTrack } = parseHardestArgs(ctx.match[1], trackById);
+    if (unknownTrack) {
+      const ids = [...trackById.keys()].map((id) => `<code>${id}</code>`).join(', ');
+      await ctx.reply(`Не знаю тему «${escape(unknownTrack)}».\nДоступные: ${ids}`, { parse_mode: 'HTML' });
+      return;
+    }
+    const { text, kb } = await hardestPanel(minAttempts, track);
+    await ctx.reply(text, { parse_mode: 'HTML', reply_markup: kb });
+  });
+
+  bot.callbackQuery(/^h:(\d+):([\w-]*)$/, async (ctx) => {
+    if (ctx.from.username?.toLowerCase() !== OWNER_USERNAME) return ctx.answerCallbackQuery();
+    const minAttempts = Math.min(1000, Math.max(1, Number(ctx.match[1])));
+    const rawTrack = ctx.match[2];
+    const track = rawTrack && trackById.has(rawTrack as TrackId) ? (rawTrack as TrackId) : null;
+    await ctx.answerCallbackQuery('Обновил');
+    const { text, kb } = await hardestPanel(minAttempts, track);
+    await ctx.editMessageText(text, { parse_mode: 'HTML', reply_markup: kb }).catch(() => {
       // Текст не изменился — Telegram отвечает ошибкой, это не страшно
     });
   });

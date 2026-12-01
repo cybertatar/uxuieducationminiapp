@@ -1,4 +1,5 @@
 import type { AnswerState } from './review';
+import type { HardestRow } from './hardest';
 import type { QuestionStats, ReportRow } from './reports';
 import type { SuggestionRow, SuggestionStatus } from './suggestions';
 
@@ -297,6 +298,31 @@ export async function questionStats(db: D1Database, questionId: string): Promise
     correct: results.filter((r) => r.correct).reduce((n, r) => n + r.n, 0),
     topWrong: wrong ? { option: wrong.option, n: wrong.n } : null,
   };
+}
+
+/** Вопросы с самой низкой точностью и числом открытых жалоб: для команды автора /hardest */
+export async function hardestQuestions(db: D1Database, minAttempts: number, limit: number): Promise<HardestRow[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT a.question_id,
+              SUM(a.attempts) AS attempts,
+              SUM(a.correct_total) AS correct,
+              COALESCE(r.open_reports, 0) AS reports
+       FROM answers a
+       LEFT JOIN (
+         SELECT question_id, COUNT(*) AS open_reports
+         FROM reports
+         WHERE status = 'new'
+         GROUP BY question_id
+       ) r ON r.question_id = a.question_id
+       GROUP BY a.question_id
+       HAVING SUM(a.attempts) >= ?
+       ORDER BY (1.0 * SUM(a.correct_total) / SUM(a.attempts)) ASC, SUM(a.attempts) DESC
+       LIMIT ?`,
+    )
+    .bind(minAttempts, limit)
+    .all<HardestRow>();
+  return results;
 }
 
 export async function getReport(db: D1Database, id: number): Promise<ReportRow | null> {
