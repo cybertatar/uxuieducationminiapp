@@ -89,10 +89,10 @@ export interface DiagnosticSummary {
 }
 
 export function diagnosticLevel(pct: number): DiagnosticLevel {
-  if (pct >= 85) return { title: 'Senior', summary: 'Сильный и ровный профиль по всем направлениям.' };
+  if (pct >= 85) return { title: 'Senior', summary: 'Уверенный и ровный уровень по всем направлениям!' };
   if (pct >= 65) return { title: 'Middle', summary: 'Крепкая база — точечная практика быстро закроет пробелы.' };
-  if (pct >= 40) return { title: 'Junior+', summary: 'Хороший фундамент — пара тем заметно усилят профиль.' };
-  return { title: 'Junior', summary: 'Отличная точка старта: теперь видно, с каких тем лучше начать.' };
+  if (pct >= 40) return { title: 'Junior+', summary: 'Хорошая база — пара тем заметно прокачают твои навыки.' };
+  return { title: 'Junior', summary: 'Отличный старт: теперь понятно, с каких тем лучше начать.' };
 }
 
 /** Считает результат проверки уровня: 6 осей радара + срез по 5 этапам роадмапа */
