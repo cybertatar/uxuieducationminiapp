@@ -67,6 +67,93 @@ app.get('/bot/setup', async (c) => {
   return c.text(`Готово: вебхук ${origin}/bot/webhook, команды, описание и кнопка меню настроены.`);
 });
 
+/**
+ * Рассылка релизных уведомлений пользователям с can_message = 1.
+ * Защищена WEBHOOK_SECRET. Поддерживает тест на один username, dryRun и батчи offset/limit.
+ */
+app.post('/bot/broadcast', async (c) => {
+  const secret = c.req.header('x-webhook-secret') ?? c.req.query('secret');
+  if (!secret || secret !== c.env.WEBHOOK_SECRET) return c.text('forbidden', 403);
+
+  const body = (await c.req.json()) as {
+    text?: string;
+    photoUrl?: string;
+    replyMarkup?: { inline_keyboard: Array<Array<Record<string, unknown>>> };
+    onlyUsername?: string;
+    dryRun?: boolean;
+    offset?: number;
+    limit?: number;
+  };
+
+  if (!body.text && !body.dryRun) return c.json({ error: 'text is required' }, 400);
+
+  const totalRow = await c.env.DB.prepare('SELECT COUNT(*) AS cnt FROM users WHERE can_message = 1').first<{ cnt: number }>();
+  const total = totalRow?.cnt ?? 0;
+
+  if (body.dryRun) {
+    return c.json({ dryRun: true, total });
+  }
+
+  let ids: number[] = [];
+  let done = true;
+  let nextOffset = 0;
+
+  if (body.onlyUsername) {
+    const row = await c.env.DB.prepare('SELECT id FROM users WHERE lower(username) = ?')
+      .bind(body.onlyUsername.replace(/^@/, '').toLowerCase())
+      .first<{ id: number }>();
+    if (!row) return c.json({ error: `user ${body.onlyUsername} not found` }, 404);
+    ids = [row.id];
+  } else {
+    const offset = Math.max(0, body.offset ?? 0);
+    const limit = Math.min(50, Math.max(1, body.limit ?? 40));
+    const rows = await c.env.DB.prepare('SELECT id FROM users WHERE can_message = 1 ORDER BY id ASC LIMIT ? OFFSET ?')
+      .bind(limit, offset)
+      .all<{ id: number }>();
+    ids = (rows.results ?? []).map((r) => r.id);
+    nextOffset = offset + ids.length;
+    done = ids.length < limit || nextOffset >= total;
+  }
+
+  const bot = getBot(c.env);
+  let sent = 0;
+  let blocked = 0;
+  let failed = 0;
+  const errors: string[] = [];
+
+  for (const id of ids) {
+    try {
+      if (body.photoUrl) {
+        await bot.api.sendPhoto(id, body.photoUrl, {
+          caption: body.text,
+          parse_mode: 'HTML',
+          reply_markup: body.replyMarkup as never,
+        });
+      } else {
+        await bot.api.sendMessage(id, body.text!, {
+          parse_mode: 'HTML',
+          reply_markup: body.replyMarkup as never,
+        });
+      }
+      sent++;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('403') || msg.toLowerCase().includes('blocked') || msg.toLowerCase().includes('deactivated')) {
+        blocked++;
+        await c.env.DB.prepare('UPDATE users SET can_message = 0 WHERE id = ?').bind(id).run();
+      } else {
+        failed++;
+        if (errors.length < 5) errors.push(`${id}: ${msg}`);
+      }
+    }
+    if (ids.length > 1) {
+      await new Promise((resolve) => setTimeout(resolve, 55));
+    }
+  }
+
+  return c.json({ total, processed: ids.length, sent, blocked, failed, nextOffset, done, errors });
+});
+
 export default {
   fetch: app.fetch,
   scheduled: (_event, env, ctx) => {

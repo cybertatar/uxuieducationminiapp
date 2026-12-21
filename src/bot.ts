@@ -527,6 +527,123 @@ export function getBot(env: Env): Bot {
     });
   });
 
+  /**
+   * /release — превью и рассылка релизного анонса всем пользователям с can_message = 1.
+   * Доступно только автору (OWNER_USERNAME).
+   */
+  const RELEASE_ID = 'release_2_1_multiclient';
+  const releasePhotoUrl = `${env.WEBAPP_URL}/release-bento.png`;
+  const releaseCaption = [
+    '<b>Большое обновление UX-тренажёра!</b> 🚀',
+    '',
+    'За это время тренажёр вырос в целую экосистему на три платформы. Всё по-прежнему бесплатно и без рекламы.',
+    '',
+    '<b>Что нового:</b>',
+    '',
+    '📱 <b>Нативный iOS (SwiftUI)</b>',
+    'Собран нативно без WebView: тактильный отклик, звуки, 2 виджета на экран и общая синхронизация стрика с Telegram.',
+    '',
+    '🤖 <b>Нативный Android (Material 3 Expressive)</b>',
+    'Динамические цвета Material You, быстрый рендер всех 613 вайрфреймов, свайпы, 2 виджета и установка APK за минуту.',
+    '',
+    '✨ <b>Обновлённый Mini App 2.1</b>',
+    'Новый профиль с аватаркой из Telegram, 12 коллекционных 3D-наград, круговой радар навыков и красивая карточка для шеринга.',
+    '',
+    '🌍 <b>Полный RU / EN и умный поиск</b>',
+    'Переведены все 174 урока, 1 586 вопросов и виджеты. Поиск понимает синонимы и сбитую раскладку, а после теста сразу даёт ссылки на первоисточники.',
+    '',
+    'Жми кнопку ниже, чтобы заценить обновление 👇',
+  ].join('\n');
+
+  const releaseKb = new InlineKeyboard()
+    .webApp('🚀 Открыть тренажёр', env.WEBAPP_URL)
+    .row()
+    .url('📱 iOS (SwiftUI)', 'https://github.com/cybertatar/ux-trainer-ios')
+    .url('🤖 Android (APK)', 'https://github.com/cybertatar/ux-trainer-android')
+    .row()
+    .url('📣 Канал автора', 'https://t.me/daniiltyncherov');
+
+  bot.hears(/^\/release(?:@\w+)?\s*$/i, async (ctx) => {
+    if (ctx.from?.username?.toLowerCase() !== OWNER_USERNAME) return;
+    await ctx.replyWithPhoto(releasePhotoUrl, {
+      caption: releaseCaption,
+      parse_mode: 'HTML',
+      reply_markup: releaseKb,
+    });
+    const row = await db.prepare('SELECT COUNT(*) AS cnt FROM users WHERE can_message = 1').first<{ cnt: number }>();
+    const alreadySent = await getConfig(db, RELEASE_ID);
+    const kb = new InlineKeyboard().text('🚀 Отправить всем', 'rel:confirm');
+    const note = alreadySent ? '\n⚠️ Эта рассылка уже отправлялась ранее.' : '';
+    await ctx.reply(`Превью выше 👆\nПолучателей в базе (can_message = 1): <b>${row?.cnt ?? 0}</b>${note}`, {
+      parse_mode: 'HTML',
+      reply_markup: kb,
+    });
+  });
+
+  bot.callbackQuery('rel:confirm', async (ctx) => {
+    if (ctx.from.username?.toLowerCase() !== OWNER_USERNAME) return ctx.answerCallbackQuery();
+    const row = await db.prepare('SELECT COUNT(*) AS cnt FROM users WHERE can_message = 1').first<{ cnt: number }>();
+    await ctx.answerCallbackQuery();
+    const kb = new InlineKeyboard()
+      .text('✅ Да, запускай', 'rel:send')
+      .text('Отмена', 'rel:cancel');
+    await ctx.editMessageText(
+      `Точно запускаем рассылку на <b>${row?.cnt ?? 0}</b> пользователей?`,
+      { parse_mode: 'HTML', reply_markup: kb },
+    );
+  });
+
+  bot.callbackQuery('rel:cancel', async (ctx) => {
+    if (ctx.from.username?.toLowerCase() !== OWNER_USERNAME) return ctx.answerCallbackQuery();
+    await ctx.answerCallbackQuery('Отменено');
+    await ctx.editMessageText('Рассылка отменена.');
+  });
+
+  bot.callbackQuery('rel:send', async (ctx) => {
+    if (ctx.from.username?.toLowerCase() !== OWNER_USERNAME) return ctx.answerCallbackQuery();
+    const alreadySent = await getConfig(db, RELEASE_ID);
+    if (alreadySent === 'running') {
+      return ctx.answerCallbackQuery('Рассылка уже идёт!');
+    }
+    await setConfig(db, RELEASE_ID, 'running');
+    await ctx.answerCallbackQuery('Запускаю рассылку!');
+    await ctx.editMessageText('⏳ Рассылка пошла, подожди немного…');
+
+    const rows = await db
+      .prepare('SELECT id FROM users WHERE can_message = 1 ORDER BY id ASC')
+      .all<{ id: number }>();
+    const ids = (rows.results ?? []).map((r) => r.id);
+
+    let sent = 0;
+    let blocked = 0;
+    let failed = 0;
+
+    for (const id of ids) {
+      try {
+        await bot.api.sendPhoto(id, releasePhotoUrl, {
+          caption: releaseCaption,
+          parse_mode: 'HTML',
+          reply_markup: releaseKb,
+        });
+        sent++;
+      } catch (err) {
+        if (err instanceof GrammyError && err.error_code === 403) {
+          blocked++;
+          await db.prepare('UPDATE users SET can_message = 0 WHERE id = ?').bind(id).run();
+        } else {
+          failed++;
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, 45));
+    }
+
+    await setConfig(db, RELEASE_ID, String(Date.now()));
+    await ctx.editMessageText(
+      `✅ <b>Рассылка завершена!</b>\n\nВсего в выборке: ${ids.length}\nДоставлено: <b>${sent}</b>\nЗаблокировали бота: ${blocked}\nОшибок: ${failed}`,
+      { parse_mode: 'HTML' },
+    );
+  });
+
   // Правила Telegram для оплаты звёздами: у бота должна быть команда поддержки по платежам
   bot.command('paysupport', (ctx) =>
     ctx.reply(
