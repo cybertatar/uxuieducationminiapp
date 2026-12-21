@@ -158,11 +158,11 @@ api.post('/ios/sync', async (c) => {
   const answers: Record<string, { attempts: number; correctTotal: number; lastCorrect: boolean; box: number; dueDate: string | null }> = {};
   for (const [qid, a] of answersMap.entries()) {
     answers[qid] = {
-      attempts: a.attempts,
-      correctTotal: a.correctTotal,
-      lastCorrect: a.lastCorrect,
-      box: a.box,
-      dueDate: a.dueDate,
+      attempts: a.attempts ?? 0,
+      correctTotal: a.correctTotal ?? 0,
+      lastCorrect: Boolean(a.lastCorrect),
+      box: a.box ?? 0,
+      dueDate: a.dueDate ?? null,
     };
   }
 
@@ -170,9 +170,9 @@ api.post('/ios/sync', async (c) => {
   for (const d of histDays) {
     dailyHistory[d.date] = {
       date: d.date,
-      answers: d.answers,
-      correct: d.correct,
-      active: d.active,
+      answers: d.answers ?? 0,
+      correct: d.correct ?? 0,
+      active: Boolean(d.active),
       frozen: d.frozen === true,
     };
   }
@@ -181,9 +181,9 @@ api.post('/ios/sync', async (c) => {
     firstName: updated.first_name ?? null,
     username: updated.username ?? null,
     streak: {
-      current: updated.streak_current,
-      best: updated.streak_best,
-      lastActiveDate: updated.last_active_date,
+      current: updated.streak_current ?? 0,
+      best: updated.streak_best ?? 0,
+      lastActiveDate: updated.last_active_date ?? null,
       freezesAvailable: updated.streak_freezes ?? 0,
     },
     answers,

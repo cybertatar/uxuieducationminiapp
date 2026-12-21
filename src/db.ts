@@ -519,12 +519,13 @@ export async function mergeIosProgress(
 
   for (const [qid, incoming] of Object.entries(payload.answers ?? {})) {
     const prev = existingAnswers.get(qid);
-    const attempts = Math.max(prev?.attempts ?? 0, incoming.attempts);
-    const correctTotal = Math.max(prev?.correctTotal ?? 0, incoming.correctTotal);
-    const useIncoming = !prev || incoming.attempts > prev.attempts;
-    const lastCorrect = useIncoming ? (incoming.lastCorrect ? 1 : 0) : (prev.lastCorrect ? 1 : 0);
-    const box = useIncoming ? incoming.box : prev.box;
-    const dueDate = useIncoming ? incoming.dueDate : prev.dueDate;
+    const incomingAttempts = incoming.attempts ?? 0;
+    const attempts = Math.max(prev?.attempts ?? 0, incomingAttempts);
+    const correctTotal = Math.max(prev?.correctTotal ?? 0, incoming.correctTotal ?? 0);
+    const useIncoming = !prev || incomingAttempts > prev.attempts;
+    const lastCorrect = (useIncoming ? incoming.lastCorrect : prev.lastCorrect) ? 1 : 0;
+    const box = (useIncoming ? incoming.box : prev.box) ?? 0;
+    const dueDate = (useIncoming ? incoming.dueDate : prev.dueDate) ?? null;
 
     stmts.push(
       db
@@ -544,6 +545,7 @@ export async function mergeIosProgress(
   }
 
   for (const lessonId of payload.readLessons ?? []) {
+    if (!lessonId) continue;
     stmts.push(
       db
         .prepare('INSERT OR IGNORE INTO lesson_reads (user_id, lesson_id, read_at) VALUES (?, ?, ?)')
@@ -552,11 +554,13 @@ export async function mergeIosProgress(
   }
 
   for (const day of Object.values(payload.dailyHistory ?? {})) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day.date)) continue;
+    if (!day?.date || !/^\d{4}-\d{2}-\d{2}$/.test(day.date)) continue;
     if (day.active) {
       stmts.push(db.prepare('INSERT OR IGNORE INTO activity (user_id, date) VALUES (?, ?)').bind(user.id, day.date));
     }
-    if (day.answers > 0) {
+    const dayAnswers = day.answers ?? 0;
+    const dayCorrect = day.correct ?? 0;
+    if (dayAnswers > 0) {
       stmts.push(
         db
           .prepare(
@@ -565,22 +569,22 @@ export async function mergeIosProgress(
                answers = MAX(answers, excluded.answers),
                correct = MAX(correct, excluded.correct)`,
           )
-          .bind(user.id, day.date, day.answers, day.correct),
+          .bind(user.id, day.date, dayAnswers, dayCorrect),
       );
     }
   }
 
   // Merge streak optimistically (keep highest active streak & most recent date)
-  const mergedBest = Math.max(user.streak_best, payload.streakBest ?? 0, payload.streakCurrent ?? 0);
+  const mergedBest = Math.max(user.streak_best ?? 0, payload.streakBest ?? 0, payload.streakCurrent ?? 0);
   const incomingDate = payload.lastActiveDate ?? null;
   const useIncomingStreak =
     incomingDate && (!user.last_active_date || incomingDate > user.last_active_date);
   const mergedCurrent = useIncomingStreak
-    ? Math.max(user.streak_current, payload.streakCurrent ?? 0)
+    ? Math.max(user.streak_current ?? 0, payload.streakCurrent ?? 0)
     : user.last_active_date === incomingDate
-      ? Math.max(user.streak_current, payload.streakCurrent ?? 0)
-      : user.streak_current;
-  const mergedLastDate = useIncomingStreak ? incomingDate : user.last_active_date;
+      ? Math.max(user.streak_current ?? 0, payload.streakCurrent ?? 0)
+      : (user.streak_current ?? 0);
+  const mergedLastDate = (useIncomingStreak ? incomingDate : user.last_active_date) ?? null;
 
   stmts.push(
     db
