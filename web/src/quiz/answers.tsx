@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ChoiceQuestion, HotspotQuestion, ImageChoiceQuestion, MatchQuestion, MultiQuestion, OrderQuestion, SliderQuestion, SpotQuestion } from '../../../content/meta';
+import { useLanguage } from '../i18n';
 import { illustrations } from '../illustrations';
 import { haptic } from '../tg';
 import { Wireframe } from '../Wireframe';
@@ -134,6 +135,7 @@ function tapPoint(e: React.MouseEvent<HTMLDivElement>, w: number, h: number): Po
 const zoneStyle = ([zx, zy, zw, zh]: Zone, w: number, h: number) => ({ left: pct(zx, w), top: pct(zy, h), width: pct(zw, w), height: pct(zh, h) });
 
 export function HotspotAnswer({ q, answer, checked, onAnswer }: Props<HotspotQuestion>) {
+  const { tr } = useLanguage();
   const ill = illustrations[q.image];
   const zone = ill.zones![q.zone];
 
@@ -163,7 +165,11 @@ export function HotspotAnswer({ q, answer, checked, onAnswer }: Props<HotspotQue
         </div>
       </div>
       <p className="hint hotspot__hint">
-        {checked ? 'Проблемная зона обведена' : answer ? 'Можно тапнуть в другое место' : '👆 Тапни прямо на картинку'}
+        {checked
+          ? tr('Проблемная зона обведена', 'Problem area highlighted')
+          : answer
+            ? tr('Можно тапнуть в другое место', 'You can tap another spot')
+            : tr('👆 Тапни прямо на картинку', '👆 Tap directly on the mockup')}
       </p>
     </div>
   );
@@ -174,6 +180,7 @@ export function HotspotAnswer({ q, answer, checked, onAnswer }: Props<HotspotQue
  * Тап по пронумерованному снимает номер, следующие сдвигаются. Так не нужен drag-and-drop, который в Telegram конфликтует со свайпом.
  */
 export function OrderAnswers({ q, checked, onAnswer }: Props<OrderQuestion>) {
+  const { tr } = useLanguage();
   const order = useOrder(q.items.length, q.id);
   const [picks, setPicks] = useState<number[]>([]);
 
@@ -187,7 +194,9 @@ export function OrderAnswers({ q, checked, onAnswer }: Props<OrderQuestion>) {
   return (
     <div className="options">
       <p className="hint answers__hint">
-        {checked ? 'Справа — верный номер, если порядок не совпал' : 'Нажимай по порядку: 1, 2, 3… Ещё один тап снимет номер'}
+        {checked
+          ? tr('Справа показан верный номер, если порядок не совпал', 'Correct position is shown on the right if order differs')
+          : tr('Нажимай по порядку: 1, 2, 3… Ещё один тап снимет номер', 'Tap in order: 1, 2, 3… Tap again to clear')}
       </p>
       {order.map((orig) => {
         const n = picks.indexOf(orig);
@@ -198,7 +207,7 @@ export function OrderAnswers({ q, checked, onAnswer }: Props<OrderQuestion>) {
               {n >= 0 ? n + 1 : ''}
             </span>
             <span>{q.items[orig]}</span>
-            {checked && n !== orig && <span className="option__place">{orig + 1}-й</span>}
+            {checked && n !== orig && <span className="option__place">{tr(`${orig + 1}-й`, `#${orig + 1}`)}</span>}
           </button>
         );
       })}
@@ -208,6 +217,7 @@ export function OrderAnswers({ q, checked, onAnswer }: Props<OrderQuestion>) {
 
 /** «Выбери все верные»: после проверки пропущенные верные варианты подсвечиваются отдельно. */
 export function MultiAnswers({ q, checked, onAnswer }: Props<MultiQuestion>) {
+  const { tr } = useLanguage();
   const order = useOrder(q.options.length, q.id);
   const [chosen, setChosen] = useState<number[]>([]);
 
@@ -228,7 +238,11 @@ export function MultiAnswers({ q, checked, onAnswer }: Props<MultiQuestion>) {
 
   return (
     <>
-      <p className="hint answers__hint">{checked ? 'Пунктиром — верные варианты, которые остались без галочки' : 'Отметь все подходящие варианты'}</p>
+      <p className="hint answers__hint">
+        {checked
+          ? tr('Пунктиром отмечены верные варианты без галочки', 'Dashed items show missed correct options')
+          : tr('Отметь все подходящие варианты', 'Select all that apply')}
+      </p>
       <div className={q.images ? 'image-options' : 'options'} role="group">
         {order.map((orig, i) => {
           const state = stateOf(orig);
@@ -266,6 +280,7 @@ const MARKER_RADIUS = 14;
 
 /** «Найди все проблемы»: ставишь столько меток, сколько проблем, затем проверка. */
 export function SpotAnswer({ q, checked, onAnswer }: Props<SpotQuestion>) {
+  const { tr } = useLanguage();
   const ill = illustrations[q.image];
   const zones = q.zones.map((z) => ill.zones![z]);
   const [marks, setMarks] = useState<Point[]>([]);
@@ -287,11 +302,11 @@ export function SpotAnswer({ q, checked, onAnswer }: Props<SpotQuestion>) {
   const missed = zones.filter((z) => !marks.some((m) => inZone(m, z))).length;
   const hint = checked
     ? missed
-      ? 'Верные места обведены, пунктиром — пропущенные'
-      : 'Все проблемы найдены!'
+      ? tr('Верные места обведены, пунктиром отмечены пропущенные', 'Correct spots circled, missed ones dashed')
+      : tr('Все проблемы найдены!', 'All issues found!')
     : marks.length === zones.length
-      ? 'Все метки на месте. Тап по метке уберёт её'
-      : `👆 Тапни на каждое место: отмечено ${marks.length} из ${zones.length}`;
+      ? tr('Все метки на месте. Тап по метке уберёт её', 'All pins placed. Tap a pin to remove it')
+      : tr(`👆 Тапни на каждое место: отмечено ${marks.length} из ${zones.length}`, `👆 Tap each issue: ${marks.length} of ${zones.length} marked`);
 
   return (
     <div className="hotspot-wrap">
@@ -321,6 +336,7 @@ const formatValue = (v: number, unit: string) => `${Number.isInteger(v) ? v : Nu
 
 /** «Слайдер»: пользователь выставляет значение на шкале; попадание в target ± tolerance считается верным */
 export function SliderAnswer({ q, answer, checked, onAnswer }: Props<SliderQuestion>) {
+  const { tr } = useLanguage();
   const initial = Math.round((q.min + q.max) / 2 / q.step) * q.step;
   const [value, setValue] = useState(initial);
   const touched = answer !== null;
@@ -352,7 +368,7 @@ export function SliderAnswer({ q, answer, checked, onAnswer }: Props<SliderQuest
           step={q.step}
           value={value}
           disabled={checked}
-          aria-label="Выбери значение на шкале"
+          aria-label={tr('Выбери значение на шкале', 'Pick a value on the scale')}
           onChange={(e) => update(Number(e.target.value))}
         />
       </div>
@@ -363,11 +379,14 @@ export function SliderAnswer({ q, answer, checked, onAnswer }: Props<SliderQuest
       <p className="hint slider-q__hint">
         {checked
           ? ok
-            ? `Точно в цель! Эталон — ${formatValue(q.target, q.unit)}`
-            : `Эталон — ${formatValue(q.target, q.unit)}${q.tolerance > 0 ? ` (допуск ±${q.tolerance})` : ''}`
+            ? tr(`Точно в цель! Эталон: ${formatValue(q.target, q.unit)}`, `Spot on! Target: ${formatValue(q.target, q.unit)}`)
+            : tr(
+                `Эталон: ${formatValue(q.target, q.unit)}${q.tolerance > 0 ? ` (допуск ±${q.tolerance})` : ''}`,
+                `Target: ${formatValue(q.target, q.unit)}${q.tolerance > 0 ? ` (±${q.tolerance})` : ''}`,
+              )
           : touched
-            ? 'Можно подправить ползунок или нажать «Проверить»'
-            : 'Сдвинь ползунок на нужное значение'}
+            ? tr('Можно подправить ползунок или нажать «Проверить»', 'Adjust the slider or tap Check')
+            : tr('Сдвинь ползунок на нужное значение', 'Move the slider to the right value')}
       </p>
     </div>
   );
@@ -375,6 +394,7 @@ export function SliderAnswer({ q, answer, checked, onAnswer }: Props<SliderQuest
 
 /** «Сопоставь пары»: тап по левой карточке, затем по правой связывает их общим номером */
 export function MatchAnswer({ q, checked, onAnswer }: Props<MatchQuestion>) {
+  const { tr } = useLanguage();
   const rightOrder = useOrder(q.pairs.length, q.id);
   const [activeLeft, setActiveLeft] = useState<number | null>(0);
   // Map<leftIndex, rightOrigIndex>
@@ -476,10 +496,13 @@ export function MatchAnswer({ q, checked, onAnswer }: Props<MatchQuestion>) {
       </div>
       <p className="hint match-q__hint">
         {checked
-          ? 'Зелёные пары совпали, красные — с ошибкой'
+          ? tr('Зелёные пары совпали, красные с ошибкой', 'Green pairs match, red ones do not')
           : links.size === q.pairs.length
-            ? 'Все пары собраны — можно проверять'
-            : `Выбери пару слева и справа: собрано ${links.size} из ${q.pairs.length}`}
+            ? tr('Все пары собраны, можно проверять', 'All pairs matched, ready to check')
+            : tr(
+                `Выбери пару слева и справа: собрано ${links.size} из ${q.pairs.length}`,
+                `Match left and right items: ${links.size} of ${q.pairs.length} paired`,
+              )}
       </p>
     </div>
   );

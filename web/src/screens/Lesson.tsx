@@ -3,8 +3,10 @@ import { lessonById, readingMinutes } from '../../../content/lessons';
 import { trackById, type LessonBlock, type TrackId } from '../../../content/meta';
 import { typo } from '../../../src/typography';
 import { BackButton, MainButton } from '../buttons';
+import { useEnContent } from '../enContent';
 import { ExternalLink } from '../ExternalLink';
 import { plural } from '../format';
+import { useLanguage } from '../i18n';
 import { ShareButton } from '../share';
 import { Wireframe } from '../Wireframe';
 
@@ -20,9 +22,11 @@ interface Props {
 
 /** Урок «Учебника»: текст простым языком, главное в тезисах, первоисточники и вопросы на закрепление */
 export function Lesson({ lessonId, read, starting, onBack, onRead, onPractice }: Props) {
-  const lesson = lessonById.get(lessonId)!;
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
+  const lesson = en?.lessons.get(lessonId) ?? lessonById.get(lessonId)!;
   const takeaways = useRef<HTMLElement>(null);
-  const track = trackById.get(lesson.track)!;
+  const track = en?.tracks.get(lesson.track) ?? trackById.get(lesson.track)!;
   const minutes = readingMinutes(lesson);
   // «NN/g: Visibility of System Status» → «NN/g»
   const origin = lesson.sources[0].title.split(':')[0];
@@ -63,7 +67,13 @@ export function Lesson({ lessonId, read, starting, onBack, onRead, onPractice }:
           <span className="chip">{track.title}</span>
           <ShareButton
             request={{ kind: 'lesson', lessonId: lesson.id }}
-            card={{ kind: 'lesson', tag: `Учебник · ${track.title}`, title: lesson.title, description: lesson.description, meta: `${minutes} мин · по материалам ${origin}` }}
+            card={{
+              kind: 'lesson',
+              tag: `${tr('Учебник', 'Handbook')}, ${track.title}`,
+              title: lesson.title,
+              description: lesson.description,
+              meta: tr(`${minutes} мин, по материалам ${origin}`, `${minutes} min, based on ${origin}`),
+            }}
           />
         </div>
       </div>
@@ -71,8 +81,8 @@ export function Lesson({ lessonId, read, starting, onBack, onRead, onPractice }:
       <header className="lesson__head">
         <h1 className="page-title">{lesson.title}</h1>
         <p className="hint">
-          {minutes} мин · пересказ по материалам {origin}
-          {read && ' · прочитано'}
+          {tr(`${minutes} мин, по материалам ${origin}`, `${minutes} min, based on ${origin}`)}
+          {read && tr(', прочитано', ', read')}
         </p>
       </header>
 
@@ -87,7 +97,7 @@ export function Lesson({ lessonId, read, starting, onBack, onRead, onPractice }:
 
       <section className="card lesson__takeaways" ref={takeaways} aria-labelledby="takeaways-title">
         <h2 id="takeaways-title" className="lesson__takeaways-title">
-          Запомни главное
+          {tr('Запомни главное', 'Key Takeaways')}
         </h2>
         <ul>
           {lesson.takeaways.map((t) => (
@@ -96,15 +106,24 @@ export function Lesson({ lessonId, read, starting, onBack, onRead, onPractice }:
         </ul>
       </section>
 
-      <h2 className="section-title">Первоисточники</h2>
-      <p className="hint section-hint">Если захочешь копнуть глубже. Статьи на английском.</p>
+      <h2 className="section-title">{tr('Первоисточники', 'Sources')}</h2>
+      <p className="hint section-hint">
+        {tr('Если захочешь копнуть глубже. Статьи на английском.', 'For deeper reading from original sources.')}
+      </p>
       <div className="card lesson__sources">
         {lesson.sources.map((l) => (
           <ExternalLink key={l.url} link={l} />
         ))}
       </div>
 
-      <MainButton text={`Закрепить: ${count} ${plural(count, 'вопрос', 'вопроса', 'вопросов')}`} onClick={onPractice} loading={starting} />
+      <MainButton
+        text={tr(
+          `Закрепить: ${count} ${plural(count, 'вопрос', 'вопроса', 'вопросов')}`,
+          `Practice: ${count} ${count === 1 ? 'question' : 'questions'}`,
+        )}
+        onClick={onPractice}
+        loading={starting}
+      />
     </main>
   );
 }

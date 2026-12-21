@@ -91,6 +91,15 @@ export type ShareRequest = (
   | { kind: 'diagnostic'; level: string; correct: number; total: number; axes: { label: string; pct: number }[] }
   | { kind: 'streak' }
   | { kind: 'lesson'; lessonId: string }
+  | {
+      kind: 'profile';
+      name: string;
+      username?: string | null;
+      accuracy: number;
+      lessons: number;
+      awardsUnlocked: number;
+      awardsTotal: number;
+    }
 ) & {
   /** Карточка, нарисованная в Mini App, — JPEG в base64. Без неё уйдёт общая картинка. */
   image?: string;

@@ -18,7 +18,23 @@ export type ShareCardData =
       axes: { label: string; pct: number }[];
     }
   | { kind: 'streak'; current: number; best: number; week: { label: string; active: boolean; isToday: boolean }[] }
-  | { kind: 'lesson'; tag: string; title: string; description: string; meta: string };
+  | { kind: 'lesson'; tag: string; title: string; description: string; meta: string }
+  | {
+      kind: 'profile';
+      tag: string;
+      name: string;
+      username?: string | null;
+      streak: number;
+      bestStreak: number;
+      accuracy: number;
+      hasAccuracy: boolean;
+      lessons: number;
+      totalLessons: number;
+      awardsUnlocked: number;
+      awardsTotal: number;
+      awardTitles: string[];
+      labels: { streak: string; accuracy: string; lessons: string; awards: string; daysUnit: string };
+    };
 
 const W = 1280;
 const H = 720;
@@ -59,7 +75,7 @@ export async function renderShareCard(data: ShareCardData): Promise<string> {
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W * 0.8, H * 0.72, 0, W * 0.8, H * 0.72, W * 0.55);
-  glow.addColorStop(0, data.kind === 'streak' ? '#ffe2bf' : '#cfe5f7');
+  glow.addColorStop(0, data.kind === 'streak' || data.kind === 'profile' ? '#ffe2bf' : '#cfe5f7');
   glow.addColorStop(1, 'rgba(239, 239, 244, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
@@ -68,6 +84,7 @@ export async function renderShareCard(data: ShareCardData): Promise<string> {
   if (data.kind === 'result') drawResult(ctx, data);
   else if (data.kind === 'diagnostic') drawDiagnostic(ctx, data);
   else if (data.kind === 'streak') drawStreak(ctx, data);
+  else if (data.kind === 'profile') drawProfile(ctx, data);
   else drawLesson(ctx, data);
 
   ctx.font = font(700, 24);
@@ -293,6 +310,72 @@ function drawLesson(ctx: CanvasRenderingContext2D, d: Extract<ShareCardData, { k
   ctx.fillStyle = C.accent;
   ctx.fillText(d.meta, PAD, Math.min(y + 60, H - 130));
   drawCat(ctx, 'idle');
+}
+
+function drawProfile(ctx: CanvasRenderingContext2D, d: Extract<ShareCardData, { kind: 'profile' }>) {
+  let y = tag(ctx, d.tag, 64);
+
+  // Имя + @username
+  ctx.font = font(800, 68);
+  ctx.fillStyle = C.text;
+  y += 78;
+  const safeName = clamp(ctx, [d.name], 1, TEXT_W)[0];
+  ctx.fillText(safeName, PAD - 3, y);
+
+  if (d.username) {
+    ctx.font = font(600, 28);
+    ctx.fillStyle = C.hint;
+    y += 40;
+    ctx.fillText(d.username, PAD, y);
+  }
+
+  // 4 карточки показателей в сетке 2×2
+  y += 34;
+  const tiles = [
+    { value: `${d.streak} ${d.labels.daysUnit}`, label: d.labels.streak, color: C.flame },
+    { value: d.hasAccuracy ? `${d.accuracy}%` : '—', label: d.labels.accuracy, color: C.accent },
+    { value: `${d.lessons}/${d.totalLessons}`, label: d.labels.lessons, color: C.text },
+    { value: `${d.awardsUnlocked}/${d.awardsTotal}`, label: d.labels.awards, color: C.success },
+  ];
+  const tileW = 368;
+  const tileH = 112;
+  const gapX = 20;
+  const gapY = 18;
+  tiles.forEach((tile, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const tx = PAD + col * (tileW + gapX);
+    const ty = y + row * (tileH + gapY);
+    ctx.fillStyle = C.surface;
+    roundRect(ctx, tx, ty, tileW, tileH, 20);
+    ctx.fill();
+
+    ctx.font = font(800, 44);
+    ctx.fillStyle = tile.color;
+    ctx.fillText(tile.value, tx + 24, ty + 58);
+
+    ctx.font = font(600, 21);
+    ctx.fillStyle = C.hint;
+    ctx.fillText(tile.label, tx + 24, ty + 90);
+  });
+
+  // Открытые награды пилюлями снизу
+  const pillsY = y + tileH * 2 + gapY + 26;
+  let px = PAD;
+  ctx.font = font(600, 20);
+  for (const title of d.awardTitles.slice(0, 3)) {
+    const label = `🏅 ${title}`;
+    const pw = Math.min(ctx.measureText(label).width + 32, 260);
+    if (px + pw > PAD + TEXT_W + 20) break;
+    ctx.fillStyle = C.surface;
+    roundRect(ctx, px, pillsY, pw, 42, 21);
+    ctx.fill();
+    ctx.fillStyle = C.text;
+    ctx.fillText(clamp(ctx, [label], 1, pw - 24)[0], px + 16, pillsY + 28);
+    px += pw + 12;
+  }
+
+  drawCat(ctx, d.awardsUnlocked > 0 ? 'celebrate' : 'happy');
 }
 
 /** Пилюля-метка сверху; возвращает её нижний край */

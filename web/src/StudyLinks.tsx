@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Lesson, Link, TrackId } from '../../content/meta';
 import { ExternalLink } from './ExternalLink';
+import { useEnContent } from './enContent';
+import { useLanguage } from './i18n';
 import { importWithRetry } from './lazy';
 
 let lessonLookup: ((track: TrackId, topic: string) => Lesson | undefined) | null = null;
@@ -28,6 +30,8 @@ interface Props {
 
 /** Куда идти разбираться с темой: урок учебника простым языком, если он есть, и статьи-первоисточники */
 export function StudyLinks({ track, topic, links, onLesson }: Props) {
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
   const [lesson, setLesson] = useState<Lesson | undefined>(() => lessonLookup?.(track, topic));
 
   useEffect(() => {
@@ -55,8 +59,8 @@ export function StudyLinks({ track, topic, links, onLesson }: Props) {
             <path d="M21 6a2 2 0 0 0-2-2h-4a2.75 2.75 0 0 0-2.25 1.17V20.5A2.75 2.75 0 0 1 15 19.25h4a2 2 0 0 0 2-2z" />
           </svg>
           <span>
-            <span className="study-links__label">Урок в учебнике</span>
-            <span className="study-links__title">{lesson.title}</span>
+            <span className="study-links__label">{tr('Урок в учебнике', 'Handbook lesson')}</span>
+            <span className="study-links__title">{(en?.lessons.get(lesson.id) ?? lesson).title}</span>
           </span>
           <span className="chevron" aria-hidden>
             ›

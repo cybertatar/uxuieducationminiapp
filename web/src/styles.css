@@ -4329,3 +4329,669 @@ textarea.suggest__input {
   width: 100%;
   margin-top: 2px;
 }
+
+
+/* ===== Home Top Bar (Profile + Settings) ===== */
+.home-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.home-topbar__profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 6px 2px 2px;
+  border-radius: 999px;
+  transition: opacity 0.15s ease;
+}
+
+.home-topbar__profile:active {
+  opacity: 0.7;
+}
+
+.home-topbar__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.home-topbar__name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.home-topbar__name > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-topbar__chev {
+  color: var(--hint);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.home-topbar__sub {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--hint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-topbar__gear {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1px var(--separator);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.home-topbar__gear:active {
+  transform: scale(0.94);
+  opacity: 0.8;
+}
+
+/* ===== Telegram Avatar ===== */
+.tg-avatar {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--separator);
+}
+
+.tg-avatar--cat {
+  background: #c7e3ce;
+}
+
+/* ===== Profile Screen ===== */
+.profile-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+.profile-hero__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-hero__name {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-hero__handle {
+  font-size: 14px;
+  color: var(--hint);
+}
+
+.profile-hero__badge {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--flame) 16%, transparent);
+  color: var(--flame);
+}
+
+.profile-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.profile-kpi {
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+
+.profile-kpi__value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.profile-kpi__unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hint);
+}
+
+.profile-kpi__label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.profile-kpi__sub {
+  font-size: 11.5px;
+  color: var(--hint);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-card-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ===== Awards Trophy Shelf & Grid ===== */
+.profile-awards {
+  padding: 16px;
+}
+
+.profile-awards__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.profile-awards__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-awards__count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--hint);
+}
+
+.profile-awards__all {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--link);
+  min-height: 44px;
+  padding: 8px 6px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.awards-shelf {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding: 4px 16px 2px;
+}
+
+.awards-shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.awards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 10px;
+}
+
+.award-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 2px;
+  transition: transform 0.15s ease;
+}
+
+.award-tile:active {
+  transform: scale(0.95);
+}
+
+.award-tile--shelf {
+  flex: 0 0 84px;
+}
+
+.award-tile__title {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  min-height: 30px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.award-tile__meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hint);
+  font-variant-numeric: tabular-nums;
+}
+
+.award-medal {
+  display: block;
+  transition: transform 0.18s ease;
+}
+
+/* ===== Award Detail 3D Modal ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.award-modal {
+  width: 100%;
+  max-width: 320px;
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.award-modal__stage {
+  padding: 12px;
+  transition: transform 0.12s ease-out;
+  touch-action: none;
+  cursor: grab;
+}
+
+.award-modal__badge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--hint);
+}
+
+.award-modal__badge.is-earned {
+  background: color-mix(in srgb, var(--success) 18%, transparent);
+  color: var(--success);
+}
+
+.award-modal__title {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.award-modal__desc {
+  margin: 0;
+  font-size: 14px;
+}
+
+.award-modal__progress {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.award-modal__progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.award-modal__close {
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* ===== Profile Radar ===== */
+.profile-radar {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-radar .radar {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 4px auto 0;
+}
+
+.profile-radar__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-radar__head .hint {
+  margin: 0;
+}
+
+.profile-radar__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--separator);
+}
+
+.profile-radar__row {
+  display: grid;
+  grid-template-columns: 112px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.profile-radar__label {
+  color: var(--text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-radar__bar {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  overflow: hidden;
+}
+
+.profile-radar__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.profile-radar__pct {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--hint);
+}
+
+
+/* ===== iOS-style Interactive Circular Skill Radar ===== */
+.ios-radar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ios-radar__stage {
+  position: relative;
+  width: 100%;
+  max-width: 316px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+}
+
+.ios-radar__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ios-radar__ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 14%, transparent);
+  stroke-width: 1;
+}
+
+.ios-radar__ring.is-dashed {
+  stroke-dasharray: 3 3;
+  stroke: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.ios-radar__spoke {
+  stroke: color-mix(in srgb, var(--text) 12%, transparent);
+  stroke-width: 1;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease;
+}
+
+.ios-radar__spoke.is-active {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.ios-radar__area {
+  fill: color-mix(in srgb, var(--accent) 24%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ios-radar__dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+  transition: r 0.18s ease, fill 0.18s ease;
+}
+
+.ios-radar__dot.is-active {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.ios-radar__dot-halo {
+  fill: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.ios-radar__pill {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  text-align: center;
+  transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.ios-radar__pill:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+.ios-radar__pill.is-active {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.ios-radar__pill-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.ios-radar__pill.is-active .ios-radar__pill-name {
+  color: var(--accent);
+}
+
+.ios-radar__pill-val {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--hint);
+  font-variant-numeric: tabular-nums;
+}
+
+.ios-radar__pill.is-active .ios-radar__pill-val {
+  color: var(--accent);
+}
+
+/* 6 symmetric vertex positions around the circle */
+.ios-radar__pill--0 {
+  top: 7%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.ios-radar__pill--1 {
+  top: 28%;
+  left: 88%;
+  transform: translate(-50%, -50%);
+}
+.ios-radar__pill--2 {
+  top: 72%;
+  left: 88%;
+  transform: translate(-50%, -50%);
+}
+.ios-radar__pill--3 {
+  top: 93%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.ios-radar__pill--4 {
+  top: 72%;
+  left: 12%;
+  transform: translate(-50%, -50%);
+}
+.ios-radar__pill--5 {
+  top: 28%;
+  left: 12%;
+  transform: translate(-50%, -50%);
+}
+
+.ios-radar__detail {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ios-radar__detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ios-radar__detail-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ios-radar__badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ios-radar__badge--good {
+  background: color-mix(in srgb, var(--success) 18%, transparent);
+  color: var(--success);
+}
+
+.ios-radar__badge--mid {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+
+.ios-radar__badge--low {
+  background: color-mix(in srgb, var(--flame) 18%, transparent);
+  color: var(--flame);
+}
+
+.ios-radar__badge--muted {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--hint);
+}
+
+.ios-radar__detail-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  overflow: hidden;
+}
+
+.ios-radar__detail-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.ios-radar__detail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--hint);
+  font-variant-numeric: tabular-nums;
+}

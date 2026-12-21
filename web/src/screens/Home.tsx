@@ -8,14 +8,17 @@ import { lazyRetry } from '../lazy';
 const LearnTab = lazyRetry(() => import('./LearnTab'));
 const SearchTab = lazyRetry(() => import('./SearchTab'));
 import type { SessionMode } from '../App';
-import { Cat, CAT_NAME, type CatMood } from '../Cat';
 import { days, plural, questionsWord, shortDate, WEEKDAYS } from '../format';
+import { useEnContent } from '../enContent';
 import { notificationsOff, notificationsSummary } from '../notify';
 import { AUTHOR_URL, openTelegramLink } from '../tg';
 import { SectionPager } from '../SectionPager';
 import { StudyLinks } from '../StudyLinks';
 import { SuggestCard } from '../SuggestCard';
 import { APP_VERSION } from '../version';
+import { evaluateAwards } from '../awards';
+import { getTelegramIdentity, TelegramAvatar } from '../components/TelegramAvatar';
+import { useLanguage } from '../i18n';
 import { SupportTree } from '../WinterDecor';
 import { Wireframe } from '../Wireframe';
 
@@ -46,19 +49,20 @@ interface Props {
   onLearnTrack: (track: TrackId) => void;
   onLesson: (id: string, back?: 'home') => void;
   onSettings: () => void;
+  onProfile?: () => void;
   onCalendar: () => void;
   onSuggest: () => void;
   onSupport: () => void;
 }
 
 /** Главная из трёх вкладок: прогресс с трекером занятий, список тем и учебник. */
-export function Home({ profile, starting, tab, onTab, section, onSection, onStart, learnSection, onLearnSection, learnQuery, onLearnQuery, focusStageId, onClearFocusStage, onLearnTrack, onLesson, onSettings, onCalendar, onSuggest, onSupport }: Props) {
+export function Home({ profile, starting, tab, onTab, section, onSection, onStart, learnSection, onLearnSection, learnQuery, onLearnQuery, focusStageId, onClearFocusStage, onLearnTrack, onLesson, onSettings, onProfile, onCalendar, onSuggest, onSupport }: Props) {
   return (
     <>
       {!profile ? (
         <HomeSkeleton />
       ) : tab === 'progress' ? (
-        <ProgressTab profile={profile} starting={starting} onStart={onStart} onSettings={onSettings} onCalendar={onCalendar} onTab={onTab} onLesson={onLesson} onSupport={onSupport} />
+        <ProgressTab profile={profile} starting={starting} onStart={onStart} onSettings={onSettings} onProfile={onProfile} onCalendar={onCalendar} onTab={onTab} onLesson={onLesson} onSupport={onSupport} />
       ) : tab === 'tracks' ? (
         <TracksTab profile={profile} starting={starting} onStart={onStart} section={section} onSection={onSection} onSuggest={onSuggest} />
       ) : tab === 'learn' ? (
@@ -77,22 +81,47 @@ export function Home({ profile, starting, tab, onTab, section, onSection, onStar
 
 type TabProps = Pick<Props, 'starting' | 'onStart'> & { profile: Profile };
 
-function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab, onLesson, onSupport }: TabProps & Pick<Props, 'onSettings' | 'onCalendar' | 'onTab' | 'onLesson' | 'onSupport'>) {
+function ProgressTab({ profile, starting, onStart, onSettings, onProfile, onCalendar, onTab, onLesson, onSupport }: TabProps & Pick<Props, 'onSettings' | 'onProfile' | 'onCalendar' | 'onTab' | 'onLesson' | 'onSupport'>) {
+  const { lang, tr } = useLanguage();
   const { streak } = profile;
-  // Новичок ещё не прошёл ни одной сессии и не открывал уроки
   const firstRun = streak.activeDays === 0 && profile.lessonsRead.length === 0;
-  // Карточку поэтапного маршрута показываем только тем, кто уже пошёл по учебнику
   const learningPath = profile.lessonsRead.length > 0;
   const answered = profile.tracks.some((t) => t.attempts > 0);
-  const [mood, phrase] = catLine(profile);
+  const identity = getTelegramIdentity(profile, tr('Дизайнер', 'Designer'));
+  const awards = evaluateAwards(profile, lang);
+  const unlockedAwards = awards.filter((a) => a.unlocked).length;
+  const weekdays = lang === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : WEEKDAYS;
 
   return (
     <main className="screen" aria-busy={starting}>
-      <h1 className="visually-hidden">Прогресс</h1>
-      <section className="hello">
-        <Cat mood={mood} size={76} />
-        <p className="hello__bubble">{phrase}</p>
-      </section>
+      <h1 className="visually-hidden">{tr('Прогресс', 'Progress')}</h1>
+
+      {/* Верхняя шапка в стиле нативного iOS-клиента: профиль слева, настройки справа */}
+      <header className="home-topbar">
+        <button className="home-topbar__profile" onClick={onProfile} aria-label={tr('Открыть профиль и награды', 'Open profile and awards')}>
+          <TelegramAvatar photoUrl={identity.photoUrl} name={identity.displayName} size={44} />
+          <span className="home-topbar__meta">
+            <span className="home-topbar__name">
+              <span>{identity.displayName}</span>
+              <span className="home-topbar__chev" aria-hidden>
+                ›
+              </span>
+            </span>
+            <span className="home-topbar__sub">
+              {unlockedAwards > 0
+                ? tr(`Награды: ${unlockedAwards} из ${awards.length}`, `Awards: ${unlockedAwards} of ${awards.length}`)
+                : tr('Профиль и награды', 'Profile and awards')}
+            </span>
+          </span>
+        </button>
+
+        <button className="home-topbar__gear" onClick={onSettings} aria-label={tr('Настройки', 'Settings')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </header>
 
       {firstRun && (
         <RoadmapCard
@@ -112,39 +141,39 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
 
       {/* Вся карточка стрика ведёт в календарь занятий: поверх неё растянута прозрачная кнопка */}
       <section className="streak card">
-        <button className="streak__open" onClick={onCalendar} aria-label="Открыть календарь занятий" />
+        <button className="streak__open" onClick={onCalendar} aria-label={tr('Открыть календарь занятий', 'Open activity calendar')} />
         <div className="streak__head">
           <div className={`streak__flame ${streak.todayDone ? 'is-lit' : ''}`} aria-hidden>
             🔥
           </div>
           <div>
             <div className="streak__count">
-              {streak.current} <span>{days(streak.current)} подряд</span>
+              {streak.current} <span>{tr(`${days(streak.current)} подряд`, streak.current === 1 ? 'day streak' : 'days streak')}</span>
               {streak.freezes > 0 && (
-                <span className="streak__freeze-pill" title="Заморозки стрика">
+                <span className="streak__freeze-pill" title={tr('Заморозки стрика', 'Streak freezes')}>
                   ❄️ {streak.freezes}
                 </span>
               )}
             </div>
             <div className="hint">
               {streak.todayDone
-                ? 'Сегодня в зачёте — увидимся завтра!'
+                ? tr('Сегодня в зачёте, увидимся завтра!', 'Today is done, see you tomorrow!')
                 : streak.freezePending
-                  ? '❄️ Заморозка держит стрик — пройди тест сегодня'
+                  ? tr('❄️ Заморозка держит стрик, пройди тест сегодня', '❄️ Freeze is holding your streak, practice today')
                   : streak.current > 0
-                    ? 'Пройди один тест сегодня, чтобы стрик не сгорел'
-                    : 'Пройди первый тест — и пойдёт стрик'}
+                    ? tr('Пройди один тест сегодня, чтобы стрик не сгорел', 'Complete one quiz today to keep your streak')
+                    : tr('Пройди первый тест, и пойдёт стрик', 'Complete your first quiz to start a streak')}
             </div>
           </div>
           <span className="streak__more" aria-hidden>
-            Календарь ›
+            {tr('Календарь ›', 'Calendar ›')}
           </span>
         </div>
-        <ol className="week" aria-label="Активность на этой неделе">
+        <ol className="week" aria-label={tr('Активность на этой неделе', 'Activity this week')}>
           {streak.week.map((d, i) => (
             <li key={d.date} className={`week__day ${d.active ? 'is-active' : d.frozen ? 'is-frozen' : ''} ${d.isToday ? 'is-today' : ''}`}>
               <span className="week__dot">{d.active ? '✓' : d.frozen ? '❄' : ''}</span>
-              <span className="week__label">{WEEKDAYS[i]}</span>
+              <span className="week__label">{weekdays[i]}</span>
             </li>
           ))}
         </ol>
@@ -170,8 +199,8 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
             🧭
           </span>
           <span className="review__body">
-            <span className="review__title">Проверить уровень</span>
-            <span className="hint">18 коротких вопросов · карта навыков и сильные стороны</span>
+            <span className="review__title">{tr('Проверить уровень', 'Skill Check')}</span>
+            <span className="hint">{tr('18 коротких вопросов, карта навыков и сильные стороны', '18 short questions, skill map and strengths')}</span>
           </span>
           <span className="chevron" aria-hidden>
             ›
@@ -185,9 +214,12 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
             ↻
           </span>
           <span className="review__body">
-            <span className="review__title">Повторение</span>
+            <span className="review__title">{tr('Повторение', 'Mistake Review')}</span>
             <span className="hint">
-              {profile.reviewDue} {questionsWord(profile.reviewDue)}, к которым пора вернуться
+              {tr(
+                `${profile.reviewDue} ${questionsWord(profile.reviewDue)}, к которым пора вернуться`,
+                `${profile.reviewDue} ${profile.reviewDue === 1 ? 'question' : 'questions'} due for review`,
+              )}
             </span>
           </span>
           <span className="chevron" aria-hidden>
@@ -204,8 +236,8 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
             🧭
           </span>
           <span className="review__body">
-            <span className="review__title">Проверить уровень</span>
-            <span className="hint">18 коротких вопросов · карта навыков и сильные стороны</span>
+            <span className="review__title">{tr('Проверить уровень', 'Skill Check')}</span>
+            <span className="hint">{tr('18 коротких вопросов, карта навыков и сильные стороны', '18 short questions, skill map and strengths')}</span>
           </span>
           <span className="chevron" aria-hidden>
             ›
@@ -215,7 +247,7 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
 
       {answered && (
         <>
-          <h2 className="section-title">Статистика</h2>
+          <h2 className="section-title">{tr('Статистика', 'Statistics')}</h2>
           <Stats profile={profile} starting={starting} onStart={onStart} />
         </>
       )}
@@ -227,17 +259,17 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
         <div className="author__support">
           <button className="link author__support-btn" onClick={onSupport}>
             <SupportTree />
-            <span>{profile.supporter ? 'Спасибо за поддержку ⭐' : 'Поддержать проект ⭐'}</span>
+            <span>{profile.supporter ? tr('Спасибо за поддержку ⭐', 'Thanks for supporting ⭐') : tr('Поддержать проект ⭐', 'Support project ⭐')}</span>
           </button>
         </div>
         <div className="author__credit">
-          Автор —{' '}
+          {tr('Автор:', 'Created by')}{' '}
           <button className="link" onClick={() => openTelegramLink(AUTHOR_URL)}>
             Daniil Tyncherov
           </button>
         </div>
         <div className="author__version">
-          Версия {APP_VERSION}
+          {tr('Версия', 'Version')} {APP_VERSION}
         </div>
       </footer>
     </main>
@@ -249,8 +281,15 @@ function ProgressTab({ profile, starting, onStart, onSettings, onCalendar, onTab
  * Иконка без подписи в шапке терялась рядом с облачком кота. Пока ничего не приходит, строка выделена и зовёт включить.
  */
 function NotifyRow({ settings, onClick }: { settings: Profile['settings']; onClick: () => void }) {
+  const { lang, tr } = useLanguage();
   const off = notificationsOff(settings) || !!settings.pausedUntil;
-  const text = settings.pausedUntil ? `Уведомления на паузе до ${shortDate(settings.pausedUntil)}` : off ? 'Напоминания выключены' : notificationsSummary(settings);
+  const text = settings.pausedUntil
+    ? tr(`Уведомления на паузе до ${shortDate(settings.pausedUntil)}`, `Notifications paused until ${shortDate(settings.pausedUntil)}`)
+    : off
+      ? tr('Напоминания выключены', 'Reminders are off')
+      : lang === 'en'
+        ? 'Reminders enabled'
+        : notificationsSummary(settings);
   return (
     <button className={`streak__notify ${off ? 'is-off' : ''}`} onClick={onClick}>
       <svg viewBox="0 0 24 24" aria-hidden>
@@ -258,15 +297,17 @@ function NotifyRow({ settings, onClick }: { settings: Profile['settings']; onCli
         <path d="M10 21h4" />
       </svg>
       <span className="streak__notify-text">{text}</span>
-      <span className="streak__notify-action">{off ? 'Включить' : 'Изменить'} ›</span>
+      <span className="streak__notify-action">{off ? tr('Включить', 'Enable') : tr('Изменить', 'Edit')} ›</span>
     </button>
   );
 }
 
 /** «Продолжить»: сразу в тему, где человек последний раз проходил тест, без поиска по вкладке «Темы» */
 function Continue({ profile, track, starting, onStart }: TabProps & { track: TrackId }) {
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
   const t = profile.tracks.find((p) => p.id === track)!;
-  const info = trackById.get(track)!;
+  const info = en?.tracks.get(track) ?? trackById.get(track)!;
   const pct = Math.round((t.mastered / t.total) * 100);
   return (
     <button className="card track continue" disabled={starting} onClick={() => onStart({ mode: 'track', track })}>
@@ -274,12 +315,16 @@ function Continue({ profile, track, starting, onStart }: TabProps & { track: Tra
         <Wireframe name={info.art} />
       </span>
       <span className="track__body">
-        <span className="continue__label">Продолжить</span>
+        <span className="continue__label">{tr('Продолжить', 'Continue')}</span>
         <span className="track__title">{info.title}</span>
-        <span className="progress" role="progressbar" aria-label="Освоено вопросов" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <span className="progress" role="progressbar" aria-label={tr('Освоено вопросов', 'Questions mastered')} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <span className="progress__fill" style={{ width: `${pct}%` }} />
         </span>
-        <span className="track__meta">{t.mastered === t.total ? 'Всё освоено — можно повторить' : `Освоено ${t.mastered} из ${t.total}`}</span>
+        <span className="track__meta">
+          {t.mastered === t.total
+            ? tr('Всё освоено, можно повторить', 'All mastered, ready to review')
+            : tr(`Освоено ${t.mastered} из ${t.total}`, `Mastered ${t.mastered} of ${t.total}`)}
+        </span>
       </span>
       <span className="continue__go" aria-hidden>
         <svg viewBox="0 0 24 24">
@@ -290,7 +335,7 @@ function Continue({ profile, track, starting, onStart }: TabProps & { track: Tra
   );
 }
 
-/** Единая карточка 5-этапного маршрута на главной: у новичка сразу содержит главный CTA диагностики, у вернувшегося — компактный статус этапа */
+/** Единая карточка 5-этапного маршрута на главной */
 function RoadmapCard({
   profile,
   firstRun,
@@ -304,6 +349,8 @@ function RoadmapCard({
   onDiagnostic: () => void;
   onOpen: () => void;
 }) {
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
   const byTrack = new Map(profile.tracks.map((t) => [t.id, t]));
   const stages = ROADMAP_STAGES.map((stage) => {
     const total = stage.tracks.reduce((sum, id) => sum + (byTrack.get(id)?.total ?? 0), 0);
@@ -315,16 +362,17 @@ function RoadmapCard({
     stages.findIndex((s) => !s.done),
   );
   const current = stages[activeIdx] ?? stages[stages.length - 1];
+  const currentTitle = en?.stages.get(current.stage.id)?.title ?? current.stage.title;
   const nextTrackId =
     current.stage.tracks.find((id) => {
       const t = byTrack.get(id);
       return t && t.mastered < t.total;
     }) ?? current.stage.tracks[0];
-  const nextTrack = trackById.get(nextTrackId)!;
+  const nextTrack = en?.tracks.get(nextTrackId) ?? trackById.get(nextTrackId)!;
   const pct = current.total > 0 ? Math.round((current.mastered / current.total) * 100) : 0;
 
   const rail = (
-    <ol className="home-roadmap__rail" aria-label={`Этап ${current.stage.code} из ${stages.length}`}>
+    <ol className="home-roadmap__rail" aria-label={tr(`Этап ${current.stage.code} из ${stages.length}`, `Stage ${current.stage.code} of ${stages.length}`)}>
       {stages.map((s, i) => {
         const state = s.done ? 'is-done' : i === activeIdx ? 'is-current' : '';
         return (
@@ -341,20 +389,22 @@ function RoadmapCard({
     return (
       <section className="card home-roadmap">
         <div className="home-roadmap__top">
-          <span className="home-roadmap__label">Путь дизайнера · 5 этапов</span>
+          <span className="home-roadmap__label">{tr('Путь дизайнера, 5 этапов', 'Designer Roadmap, 5 stages')}</span>
           <button type="button" className="link home-roadmap__more" onClick={onOpen}>
-            Маршрут ›
+            {tr('Маршрут ›', 'Roadmap ›')}
           </button>
         </div>
         {rail}
         <div className="home-roadmap__body">
           <div className="home-roadmap__title">
-            Этап {current.stage.code} · {current.stage.title}
+            {tr(`Этап ${current.stage.code}, ${currentTitle}`, `Stage ${current.stage.code}, ${currentTitle}`)}
           </div>
-          <div className="hint">18 коротких вопросов — покажу сильные стороны и соберу карту навыков.</div>
+          <div className="hint">
+            {tr('18 коротких вопросов, покажу сильные стороны и соберу карту навыков.', '18 short questions to reveal your strengths and build a skill map.')}
+          </div>
         </div>
         <button className="button button--primary home-roadmap__cta" disabled={starting} onClick={onDiagnostic}>
-          Узнать свой уровень
+          {tr('Узнать свой уровень', 'Check your level')}
         </button>
       </section>
     );
@@ -363,20 +413,20 @@ function RoadmapCard({
   return (
     <button className="card home-roadmap" onClick={onOpen}>
       <div className="home-roadmap__top">
-        <span className="home-roadmap__label">Твой маршрут · 5 этапов</span>
+        <span className="home-roadmap__label">{tr('Твой маршрут, 5 этапов', 'Your Roadmap, 5 stages')}</span>
         <span className="home-roadmap__more" aria-hidden>
-          Учебник ›
+          {tr('Учебник ›', 'Handbook ›')}
         </span>
       </div>
       {rail}
       <div className="home-roadmap__body">
         <div className="home-roadmap__title">
-          Этап {current.stage.code} · {current.stage.title}
+          {tr(`Этап ${current.stage.code}, ${currentTitle}`, `Stage ${current.stage.code}, ${currentTitle}`)}
         </div>
         <div className="hint">
           {current.mastered > 0
-            ? `Дальше: ${nextTrack.emoji} ${nextTrack.title} · ${pct}% этапа`
-            : `Начни с ${nextTrack.emoji} ${nextTrack.title} — шаг за шагом до Middle`}
+            ? tr(`Дальше: ${nextTrack.emoji} ${nextTrack.title}, ${pct}% этапа`, `Next: ${nextTrack.emoji} ${nextTrack.title}, ${pct}% of stage`)
+            : tr(`Начни с ${nextTrack.emoji} ${nextTrack.title}`, `Start with ${nextTrack.emoji} ${nextTrack.title}`)}
         </div>
         {current.mastered > 0 && (
           <span className="progress home-roadmap__bar" aria-hidden>
@@ -388,18 +438,22 @@ function RoadmapCard({
   );
 }
 
-const FILTERS: { id: SectionFilter; title: string }[] = [{ id: 'all', title: 'Все' }, ...sections.map((s) => ({ id: s.id, title: s.title }))];
-
 /** Темы по разделам: пилюли сверху, разделы листаются свайпом */
 function TracksTab({ profile, starting, onStart, section, onSection, onSuggest }: TabProps & Pick<Props, 'section' | 'onSection' | 'onSuggest'>) {
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
   const progress = new Map(profile.tracks.map((t) => [t.id, t]));
+  const filters: { id: SectionFilter; title: string }[] = [
+    { id: 'all', title: tr('Все', 'All') },
+    ...sections.map((s) => ({ id: s.id, title: en?.sections.get(s.id)?.title ?? s.title })),
+  ];
   return (
     <main className="screen screen--tracks" aria-busy={starting}>
-      <h1 className="visually-hidden">Темы</h1>
+      <h1 className="visually-hidden">{tr('Темы', 'Topics')}</h1>
       <SectionPager
-        label="Разделы тем"
+        label={tr('Разделы тем', 'Topic sections')}
         idPrefix="section"
-        items={FILTERS}
+        items={filters}
         active={section}
         onChange={onSection}
         renderPage={(id) => {
@@ -409,13 +463,16 @@ function TracksTab({ profile, starting, onStart, section, onSection, onSuggest }
           return (
             <>
               <p className="hint section-hint">
-                {trackCount} {plural(trackCount, 'тема', 'темы', 'тем')} · {count} {questionsWord(count)}
+                {tr(
+                  `${trackCount} ${plural(trackCount, 'тема', 'темы', 'тем')}, ${count} ${questionsWord(count)}`,
+                  `${trackCount} ${trackCount === 1 ? 'topic' : 'topics'}, ${count} questions`,
+                )}
               </p>
               {shown.map((s) =>
                 id === 'all' ? (
                   <section key={s.id} className="section-page__group" aria-labelledby={`group-${s.id}`}>
                     <h2 id={`group-${s.id}`} className="section-title">
-                      {s.title}
+                      {en?.sections.get(s.id)?.title ?? s.title}
                     </h2>
                     <TrackList ids={s.tracks} progress={progress} starting={starting} onStart={onStart} />
                   </section>
@@ -435,11 +492,13 @@ function TracksTab({ profile, starting, onStart, section, onSection, onSuggest }
 type TrackProgress = Profile['tracks'][number];
 
 function TrackList({ ids, progress, starting, onStart }: Pick<Props, 'starting' | 'onStart'> & { ids: TrackId[]; progress: Map<TrackId, TrackProgress> }) {
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
   return (
     <div className="tracks">
       {ids.map((id) => {
         const t = progress.get(id)!;
-        const track = trackById.get(id)!;
+        const track = en?.tracks.get(id) ?? trackById.get(id)!;
         const pct = Math.round((t.mastered / t.total) * 100);
         return (
           <button key={id} className="card track" disabled={starting} onClick={() => onStart({ mode: 'track', track: id })}>
@@ -453,7 +512,7 @@ function TrackList({ ids, progress, starting, onStart }: Pick<Props, 'starting' 
                 <span className="progress__fill" style={{ width: `${pct}%` }} />
               </span>
               <span className="track__meta">
-                Освоено {t.mastered} из {t.total}
+                {tr(`Освоено ${t.mastered} из ${t.total}`, `Mastered ${t.mastered} of ${t.total}`)}
               </span>
             </span>
           </button>
@@ -467,6 +526,8 @@ const percent = (x: number) => `${Math.round(x * 100)}%`;
 
 /** Сколько освоено, цифры по ответам и занятиям, сильная тема и тема, которую стоит подтянуть */
 function Stats({ profile, starting, onStart }: TabProps) {
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
   const sum = (key: 'total' | 'mastered' | 'attempts' | 'correct') => profile.tracks.reduce((n, t) => n + t[key], 0);
   const total = sum('total');
   const mastered = sum('mastered');
@@ -476,23 +537,23 @@ function Stats({ profile, starting, onStart }: TabProps) {
   const { best, activeDays } = profile.streak;
 
   const tiles: [string, string][] = [
-    [acc === null ? '—' : percent(acc), 'верных ответов'],
-    [`${attempts}`, plural(attempts, 'ответ', 'ответа', 'ответов')],
-    [`${activeDays}`, `${days(activeDays)} занятий`],
-    [`${best}`, `${days(best)} — рекорд стрика`],
+    [acc === null ? '—' : percent(acc), tr('верных ответов', 'accuracy')],
+    [`${attempts}`, tr(plural(attempts, 'ответ', 'ответа', 'ответов'), attempts === 1 ? 'answer' : 'answers')],
+    [`${activeDays}`, tr(`${days(activeDays)} занятий`, activeDays === 1 ? 'active day' : 'active days')],
+    [`${best}`, tr(`${days(best)}, рекорд стрика`, best === 1 ? 'day best streak' : 'days best streak')],
   ];
 
   return (
     <section className="card stats">
       <div className="stats__head">
         <div className="stats__big">
-          {mastered} <span>из {total}</span>
+          {mastered} <span>{tr(`из ${total}`, `of ${total}`)}</span>
         </div>
         <div className="hint">
-          {plural(mastered, 'вопрос освоен', 'вопроса освоено', 'вопросов освоено')} · {percent(mastered / total)}
+          {tr(`${plural(mastered, 'вопрос освоен', 'вопроса освоено', 'вопросов освоено')}, ${percent(mastered / total)}`, `questions mastered, ${percent(mastered / total)}`)}
         </div>
       </div>
-      <span className="progress" role="progressbar" aria-label="Освоено вопросов" aria-valuenow={Math.round((mastered / total) * 100)} aria-valuemin={0} aria-valuemax={100}>
+      <span className="progress" role="progressbar" aria-label={tr('Освоено вопросов', 'Questions mastered')} aria-valuenow={Math.round((mastered / total) * 100)} aria-valuemin={0} aria-valuemax={100}>
         <span className="progress__fill" style={{ width: percent(mastered / total) }} />
       </span>
 
@@ -509,17 +570,17 @@ function Stats({ profile, starting, onStart }: TabProps) {
         <div className="stats__tracks">
           <div className="stats__row">
             <span className="stats__row-body">
-              <span className="hint">Сильнее всего</span>
+              <span className="hint">{tr('Сильнее всего', 'Strongest topic')}</span>
               <span>
-                {trackById.get(strongest.id)!.title} · {percent(strongest.accuracy)}
+                {(en?.tracks.get(strongest.id) ?? trackById.get(strongest.id)!).title}, {percent(strongest.accuracy)}
               </span>
             </span>
           </div>
           <button className="stats__row" disabled={starting} onClick={() => onStart({ mode: 'track', track: weakest.id })}>
             <span className="stats__row-body">
-              <span className="hint">Стоит подтянуть</span>
+              <span className="hint">{tr('Стоит подтянуть', 'Focus next')}</span>
               <span>
-                {trackById.get(weakest.id)!.title} · {percent(weakest.accuracy)}
+                {(en?.tracks.get(weakest.id) ?? trackById.get(weakest.id)!).title}, {percent(weakest.accuracy)}
               </span>
             </span>
             <span className="chevron" aria-hidden>
@@ -530,8 +591,8 @@ function Stats({ profile, starting, onStart }: TabProps) {
       ) : (
         <p className="hint stats__note">
           {attempts === 0
-            ? 'Ответь на первые вопросы — здесь появится статистика.'
-            : 'Порешай пару тем — покажу, где получается лучше всего, а что стоит подтянуть.'}
+            ? tr('Ответь на первые вопросы, здесь появится статистика.', 'Answer your first questions to unlock stats.')
+            : tr('Порешай пару тем, покажу сильные стороны и зоны роста.', 'Practice a couple more topics to see strengths and areas to improve.')}
         </p>
       )}
     </section>
@@ -540,17 +601,18 @@ function Stats({ profile, starting, onStart }: TabProps) {
 
 /** Темы, где больше всего ошибок: урок учебника простым языком и статья-первоисточник */
 function Reading({ topics, onLesson }: { topics: Profile['weakTopics'] } & Pick<Props, 'onLesson'>) {
+  const { tr } = useLanguage();
   return (
     <>
-      <h2 className="section-title">Что почитать</h2>
-      <p className="hint section-hint">Уроки и статьи по темам, где чаще попадались ошибки.</p>
+      <h2 className="section-title">{tr('Что почитать', 'Recommended Reading')}</h2>
+      <p className="hint section-hint">{tr('Уроки и статьи по темам, где чаще попадались ошибки.', 'Lessons and sources for topics with the most mistakes.')}</p>
       <div className="mistakes">
         {topics.map((t) => (
           <div key={`${t.track}|${t.topic}`} className="card mistake">
             <span className="reading__head">
               <span className="chip">{t.topic}</span>
               <span className="hint nowrap">
-                {t.mistakes} {plural(t.mistakes, 'ошибка', 'ошибки', 'ошибок')}
+                {t.mistakes} {tr(plural(t.mistakes, 'ошибка', 'ошибки', 'ошибок'), t.mistakes === 1 ? 'mistake' : 'mistakes')}
               </span>
             </span>
             <StudyLinks track={t.track} topic={t.topic} links={[t.link]} onLesson={onLesson} />
@@ -588,19 +650,23 @@ const TAB_ICONS: Record<MainTab, ReactNode> = {
   ),
 };
 
-const TAB_LABELS: Record<MainTab, string> = { progress: 'Прогресс', tracks: 'Темы', learn: 'Учебник' };
-
 /** Плавающий таббар-капсула + отдельная круглая кнопка поиска справа (паттерн iOS 26 HIG) */
 function TabBar({ tab, onTab }: Pick<Props, 'tab' | 'onTab'>) {
+  const { tr } = useLanguage();
+  const labels: Record<MainTab, string> = {
+    progress: tr('Прогресс', 'Progress'),
+    tracks: tr('Темы', 'Topics'),
+    learn: tr('Учебник', 'Handbook'),
+  };
   const select = (t: HomeTab) => {
     if (t === tab) return;
     onTab(t);
     window.scrollTo({ top: 0 });
   };
   return (
-    <nav className="tabbar" aria-label="Разделы">
+    <nav className="tabbar" aria-label={tr('Разделы', 'Sections')}>
       <div className="tabbar__pill" role="tablist">
-        {(Object.keys(TAB_LABELS) as MainTab[]).map((t) => (
+        {(Object.keys(labels) as MainTab[]).map((t) => (
           <button
             key={t}
             role="tab"
@@ -611,7 +677,7 @@ function TabBar({ tab, onTab }: Pick<Props, 'tab' | 'onTab'>) {
             <svg viewBox="0 0 24 24" aria-hidden>
               {TAB_ICONS[t]}
             </svg>
-            <span>{TAB_LABELS[t]}</span>
+            <span>{labels[t]}</span>
           </button>
         ))}
       </div>
@@ -619,7 +685,7 @@ function TabBar({ tab, onTab }: Pick<Props, 'tab' | 'onTab'>) {
         type="button"
         role="tab"
         aria-selected={tab === 'search'}
-        aria-label="Поиск по учебнику"
+        aria-label={tr('Поиск по учебнику', 'Search handbook')}
         className={`tabbar__search ${tab === 'search' ? 'is-active' : ''}`}
         onClick={() => select('search')}
       >
@@ -632,15 +698,6 @@ function TabBar({ tab, onTab }: Pick<Props, 'tab' | 'onTab'>) {
       </button>
     </nav>
   );
-}
-
-/** Что говорит кот на главной — по ситуации */
-function catLine(p: Profile): [CatMood, string] {
-  const name = p.firstName ? `, ${p.firstName}` : '';
-  if (p.streak.todayDone) return ['happy', `На сегодня всё готово${name}! Если есть настроение — можем порешать ещё.`];
-  if (p.reviewDue > 0) return ['idle', `Есть ${p.reviewDue} ${questionsWord(p.reviewDue)} на повторение. Разберём?`];
-  if (p.streak.current > 0) return ['idle', `Уже ${p.streak.current} ${days(p.streak.current)} подряд — не дадим стрику сгореть!`];
-  return ['idle', `Мяу${name}! Я ${CAT_NAME}. Учим UX/UI поэтапно — с чего начнём?`];
 }
 
 function HomeSkeleton() {

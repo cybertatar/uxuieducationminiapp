@@ -6,7 +6,9 @@ import { scoreDiagnostic } from '../../../src/diagnostic';
 import { api } from '../api';
 import { BackButton, MainButton } from '../buttons';
 import { Cat, type CatMood } from '../Cat';
+import { useEnContent } from '../enContent';
 import { days } from '../format';
+import { useLanguage } from '../i18n';
 import { Confetti } from '../quiz/Confetti';
 import { RadarChart } from '../RadarChart';
 import { StudyLinks } from '../StudyLinks';
@@ -47,19 +49,22 @@ interface Props {
   };
 }
 
-function headline(ratio: number): { mood: CatMood; text: string } {
-  if (ratio === 1) return { mood: 'celebrate', text: 'Без единой ошибки!' };
-  if (ratio >= 0.8) return { mood: 'celebrate', text: 'Отличный результат' };
-  if (ratio >= 0.5) return { mood: 'happy', text: 'Неплохо!' };
-  return { mood: 'sad', text: 'Есть что подтянуть' };
+function headline(ratio: number, tr: (ru: string, en: string) => string): { mood: CatMood; text: string } {
+  if (ratio === 1) return { mood: 'celebrate', text: tr('Без единой ошибки!', 'Flawless!') };
+  if (ratio >= 0.8) return { mood: 'celebrate', text: tr('Отличный результат', 'Great result') };
+  if (ratio >= 0.5) return { mood: 'happy', text: tr('Неплохо!', 'Good job!') };
+  return { mood: 'sad', text: tr('Есть что подтянуть', 'Room to grow') };
 }
 
 /** Подпись к карточке результата: тема, урок или тип сессии */
-function sessionTitle(s: SessionRequest): string {
-  if (s.mode === 'track') return trackById.get(s.track)!.title;
-  if (s.mode === 'lesson') return `Урок «${lessonById.get(s.lesson)!.title}»`;
-  if (s.mode === 'diagnostic') return 'Карта навыков';
-  return s.mode === 'warmup' ? 'Разминка' : 'Повторение';
+function sessionTitle(s: SessionRequest, tr: (ru: string, en: string) => string, en: ReturnType<typeof useEnContent>): string {
+  if (s.mode === 'track') return (en?.tracks.get(s.track) ?? trackById.get(s.track)!).title;
+  if (s.mode === 'lesson') {
+    const title = (en?.lessons.get(s.lesson) ?? lessonById.get(s.lesson)!).title;
+    return tr(`Урок «${title}»`, `Lesson "${title}"`);
+  }
+  if (s.mode === 'diagnostic') return tr('Карта навыков', 'Skill Map');
+  return s.mode === 'warmup' ? tr('Разминка', 'Warm-up') : tr('Повторение', 'Review');
 }
 
 /** Число, которое «докручивается» от from до to */
@@ -77,9 +82,11 @@ function useCountUp(to: number, from: number, enabled: boolean) {
 }
 
 export function Result({ result, session, profile, onProfile, onOfferSupport, onSettings, canRepeat, starting, onHome, onAgain, onOpenStage, onOpenTracks, onLesson, onSuggest, warmup, lessonActions }: Props) {
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
   const [streak, setStreak] = useState<CompleteResponse | null>(null);
   const ratio = result.correct / result.total;
-  const { mood, text } = headline(ratio);
+  const { mood, text } = headline(ratio, tr);
   const shownStreak = useCountUp(streak?.current ?? 0, Math.max(0, (streak?.current ?? 1) - 1), !!streak?.extended);
   const diagnostic = session.mode === 'diagnostic' ? scoreDiagnostic(result.tracks, result.answers) : null;
   const lessonTrack = session.mode === 'lesson' ? lessonById.get(session.lesson)!.track : null;
@@ -153,9 +160,9 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
         ) : (
           <ShareButton
             className="result__share"
-            label="Поделиться результатом"
+            label={tr('Поделиться результатом', 'Share result')}
             request={{ kind: 'result', session, correct: result.correct, total: result.total }}
-            card={{ kind: 'result', tag: sessionTitle(session), score: `${result.correct} из ${result.total}`, headline: text, answers: result.answers, mood }}
+            card={{ kind: 'result', tag: sessionTitle(session, tr, en), score: tr(`${result.correct} из ${result.total}`, `${result.correct} of ${result.total}`), headline: text, answers: result.answers, mood }}
           />
         )}
       </div>
@@ -217,19 +224,19 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
           </span>
           <span>
             <b className="result__streak-count">
-              {shownStreak} {days(shownStreak)} подряд{streak.extended ? '!' : ''}
+              {shownStreak} {tr(`${days(shownStreak)} подряд`, shownStreak === 1 ? 'day streak' : 'days streak')}{streak.extended ? '!' : ''}
             </b>
             <br />
             <span className="hint">
               {streak.extended
                 ? streak.freezeUsed && streak.freezeEarned
-                  ? '❄️ Заморозка спасла стрик, и ты получил +1 новую!'
+                  ? tr('❄️ Заморозка спасла стрик, и ты получил +1 новую!', '❄️ Freeze saved your streak and you earned +1 new freeze!')
                   : streak.freezeUsed
-                    ? '❄️ Заморозка спасла стрик! День в копилке.'
+                    ? tr('❄️ Заморозка спасла стрик! День в копилке.', '❄️ Freeze saved your streak! Today counts.')
                     : streak.freezeEarned
-                      ? 'День в копилке! +1 ❄️ заморозка в запас.'
-                      : 'День в копилке!'
-                : 'Сегодня уже в зачёте — приходи завтра'}
+                      ? tr('День в копилке! +1 ❄️ заморозка в запас.', 'Today counts! +1 ❄️ freeze earned.')
+                      : tr('День в копилке!', 'Today counts!')
+                : tr('Сегодня уже в зачёте, приходи завтра', 'Today is already counted, see you tomorrow')}
             </span>
           </span>
         </div>
@@ -261,16 +268,21 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
 
       {result.mistakes.length > 0 && (
         <>
-          <h2 className="section-title">Что подтянуть</h2>
-          <p className="hint section-hint">Эти вопросы вернутся на повторение завтра. А пока можно прочитать урок или первоисточник.</p>
+          <h2 className="section-title">{tr('Что подтянуть', 'What to review')}</h2>
+          <p className="hint section-hint">
+            {tr('Эти вопросы вернутся на повторение завтра. А пока можно прочитать урок или первоисточник.', 'These questions will return for review tomorrow. Read the lesson or source below.')}
+          </p>
           <div className="mistakes">
-            {result.mistakes.map((q) => (
-              <div key={q.id} className="card mistake">
-                <span className="chip">{q.topic}</span>
-                <p className="mistake__summary">{q.summary}</p>
-                <StudyLinks track={q.track} topic={q.topic} links={q.links} onLesson={onLesson} />
-              </div>
-            ))}
+            {result.mistakes.map((q) => {
+              const locQ = en?.questions.get(q.id) ?? q;
+              return (
+                <div key={q.id} className="card mistake">
+                  <span className="chip">{locQ.topic}</span>
+                  <p className="mistake__summary">{locQ.summary}</p>
+                  <StudyLinks track={q.track} topic={q.topic} links={locQ.links} onLesson={onLesson} />
+                </div>
+              );
+            })}
           </div>
         </>
       )}
@@ -279,49 +291,49 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
 
       {lesson ? (
         lesson.next ? (
-          <MainButton text="Следующий урок" onClick={() => lesson.onNext(lesson.next!.id)} secondary={{ text: 'Учебник', onClick: lesson.onLessons }} />
+          <MainButton text={tr('Следующий урок', 'Next lesson')} onClick={() => lesson.onNext(lesson.next!.id)} secondary={{ text: tr('Учебник', 'Handbook'), onClick: lesson.onLessons }} />
         ) : (
           <MainButton
-            text="Вопросы по теме"
+            text={tr('Вопросы по теме', 'Practice topic')}
             onClick={() => lesson.onTrack(lesson.track)}
             loading={starting}
-            secondary={{ text: 'Учебник', onClick: lesson.onLessons }}
+            secondary={{ text: tr('Учебник', 'Handbook'), onClick: lesson.onLessons }}
           />
         )
       ) : warmup ? (
         warmup.track ? (
           <MainButton
-            text="Начать тему"
+            text={tr('Начать тему', 'Start topic')}
             onClick={() => warmup.onTrack(warmup.track!)}
             loading={starting}
-            secondary={{ text: 'Все темы', onClick: warmup.onTracks }}
+            secondary={{ text: tr('Все темы', 'All topics'), onClick: warmup.onTracks }}
           />
         ) : (
-          <MainButton text="Выбрать тему" onClick={warmup.onTracks} secondary={{ text: 'На главную', onClick: onHome }} />
+          <MainButton text={tr('Выбрать тему', 'Choose topic')} onClick={warmup.onTracks} secondary={{ text: tr('На главную', 'Home'), onClick: onHome }} />
         )
       ) : diagnostic ? (
         diagnostic.recommendedStage ? (
           <MainButton
-            text={`Начать с этапа ${diagnostic.recommendedStage.code}`}
+            text={tr(`Начать с этапа ${diagnostic.recommendedStage.code}`, `Start at Stage ${diagnostic.recommendedStage.code}`)}
             onClick={() => onOpenStage(diagnostic.recommendedStage!.id)}
-            secondary={{ text: 'Решать тесты самому', onClick: onOpenTracks }}
+            secondary={{ text: tr('Решать тесты самому', 'Practice topics freely'), onClick: onOpenTracks }}
           />
         ) : (
           <MainButton
-            text="Выбрать тему для тестов"
+            text={tr('Выбрать тему для тестов', 'Choose a topic')}
             onClick={onOpenTracks}
-            secondary={{ text: 'Открыть учебник', onClick: () => onOpenStage(null) }}
+            secondary={{ text: tr('Открыть учебник', 'Open handbook'), onClick: () => onOpenStage(null) }}
           />
         )
       ) : canRepeat ? (
         <MainButton
-          text="Ещё 10 вопросов"
+          text={tr('Ещё 10 вопросов', '10 more questions')}
           onClick={onAgain}
           loading={starting}
-          secondary={{ text: 'На главную', onClick: onHome }}
+          secondary={{ text: tr('На главную', 'Home'), onClick: onHome }}
         />
       ) : (
-        <MainButton text="На главную" onClick={onHome} />
+        <MainButton text={tr('На главную', 'Home')} onClick={onHome} />
       )}
     </main>
   );

@@ -43,6 +43,28 @@ export function shareContent(req: ShareRequest, streak: { current: number; best:
     };
   }
 
+  if (req.kind === 'profile') {
+    const name = String(req.name ?? '').trim().slice(0, 48);
+    if (!name) return null;
+    const acc = Math.max(0, Math.min(100, Math.round(Number(req.accuracy) || 0)));
+    const lessons = Math.max(0, Math.min(500, Math.round(Number(req.lessons) || 0)));
+    const awardsUnlocked = Math.max(0, Math.min(50, Math.round(Number(req.awardsUnlocked) || 0)));
+    const awardsTotal = Math.max(1, Math.min(50, Math.round(Number(req.awardsTotal) || 12)));
+    const statsParts: string[] = [];
+    if (streak.current > 0) statsParts.push(`🔥 ${days(streak.current)}`);
+    if (acc > 0) statsParts.push(`🎯 ${acc}%`);
+    if (lessons > 0) statsParts.push(`📖 ${lessons} ур.`);
+    statsParts.push(`🏅 ${awardsUnlocked}/${awardsTotal}`);
+    const lines = [
+      `✨ **Профиль в UX-тренажёре: ${name}**`,
+      '',
+      statsParts.join('   '),
+      '',
+      `Прокачивай UX/UI, Figma и гайдлайны по 5 минут в день (${questionsRounded()} вопросов):`,
+    ];
+    return { image: 'streak', lines, button: 'Открыть тренажёр', startParam: 'share_profile' };
+  }
+
   if (req.kind === 'streak') {
     if (streak.current < 1) return null;
     const lines = [`🔥 **${days(streak.current)} подряд** в UX-тренажёре`, ''];

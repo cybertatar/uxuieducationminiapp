@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useEnIllustrations } from './enContent';
+import { useLanguage } from './i18n';
 import { toSvg, trackCovers, type Illustration } from './illustrations/covers';
 import { importWithRetry } from './lazy';
 
@@ -20,9 +22,11 @@ function loadAllIllustrations() {
 
 /**
  * Вайрфрейм-иллюстрация по ключу. SVG вставляется inline, чтобы цвета брались из темы.
- * Обложки треков рендерятся сразу; остальные иллюстрации подгружаются отдельным чанком по требованию.
+ * При английском языке подставляет переведённый SVG из illustrations.en.json.
  */
 export function Wireframe({ name, className = '' }: { name: string; className?: string }) {
+  const { lang } = useLanguage();
+  const enIll = useEnIllustrations(lang);
   const sync = trackCovers[name] ?? allCache?.[name];
   const [loaded, setLoaded] = useState<Illustration | undefined>(sync);
 
@@ -42,7 +46,8 @@ export function Wireframe({ name, className = '' }: { name: string; className?: 
     };
   }, [name, sync]);
 
-  const item = sync ?? loaded;
+  const item = (lang === 'en' && enIll?.[name]) ? enIll[name] : (sync ?? loaded);
   const html = useMemo(() => (item ? toSvg(item) : ''), [item]);
+
   return <div className={`wf ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }

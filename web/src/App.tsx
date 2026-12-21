@@ -17,6 +17,7 @@ const LearnTrack = lazyRetry(() => import('./screens/LearnTrack').then((m) => ({
 const Lesson = lazyRetry(() => import('./screens/Lesson').then((m) => ({ default: m.Lesson })));
 const Calendar = lazyRetry(() => import('./screens/Calendar').then((m) => ({ default: m.Calendar })));
 const Settings = lazyRetry(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
+const ProfileScreen = lazyRetry(() => import('./screens/Profile').then((m) => ({ default: m.Profile })));
 const Suggest = lazyRetry(() => import('./screens/Suggest').then((m) => ({ default: m.Suggest })));
 const Support = lazyRetry(() => import('./screens/Support').then((m) => ({ default: m.Support })));
 const SupportOffer = lazyRetry(() => import('./screens/Support').then((m) => ({ default: m.SupportOffer })));
@@ -44,6 +45,7 @@ type Screen =
   | { name: 'learn-track'; track: TrackId }
   | { name: 'lesson'; id: string; back?: 'home' }
   | { name: 'settings' }
+  | { name: 'profile' }
   | { name: 'calendar' }
   | { name: 'support' }
   /** back — куда вернуться: на главную или к итогам сессии, не потеряв их */
@@ -288,7 +290,24 @@ export function App() {
       case 'support':
         return <Support profile={profile} onBack={goHome} onProfile={setProfile} />;
       case 'settings':
-        return profile && <Settings profile={profile} onBack={goHome} onChange={setProfile} />;
+        return profile && <Settings profile={profile} onBack={goHome} onChange={setProfile} onSupport={openSupport} />;
+      case 'profile':
+        return (
+          profile && (
+            <ProfileScreen
+              profile={profile}
+              onBack={goHome}
+              onCalendar={() => {
+                setScreen({ name: 'calendar' });
+                window.scrollTo({ top: 0 });
+              }}
+              onSettings={() => {
+                setScreen({ name: 'settings' });
+                window.scrollTo({ top: 0 });
+              }}
+            />
+          )
+        );
       default:
         return (
           <Home
@@ -313,7 +332,14 @@ export function App() {
             onLearnTrack={openLearnTrack}
             onStart={start}
             onLesson={openLesson}
-            onSettings={() => setScreen({ name: 'settings' })}
+            onSettings={() => {
+              setScreen({ name: 'settings' });
+              window.scrollTo({ top: 0 });
+            }}
+            onProfile={() => {
+              setScreen({ name: 'profile' });
+              window.scrollTo({ top: 0 });
+            }}
             onSuggest={() => openSuggest({ name: 'home' })}
             onSupport={openSupport}
             onCalendar={() => {

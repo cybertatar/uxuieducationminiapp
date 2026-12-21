@@ -3,7 +3,9 @@ import { lessons, readingMinutes } from '../../../content/lessons';
 import { sections, trackById, type SectionId, type TrackId } from '../../../content/meta';
 import type { Profile } from '../../../src/api-types';
 import { nextRoadmapLesson, ROADMAP_STAGES } from '../../../src/roadmap';
+import { useEnContent } from '../enContent';
 import { plural } from '../format';
+import { useLanguage } from '../i18n';
 import { SectionPager } from '../SectionPager';
 
 type LearnView = 'roadmap' | 'sections';
@@ -42,8 +44,14 @@ export default function LearnTab({
   onLearnTrack,
   onLesson,
 }: Props) {
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
   const [view, setView] = useState<LearnView>(() => (focusStageId ? 'roadmap' : loadView()));
   const read = useMemo(() => new Set(profile.lessonsRead), [profile.lessonsRead]);
+  const localizedSections = useMemo(
+    () => learnSections.map((s) => ({ ...s, title: en?.sections.get(s.id)?.title ?? s.title })),
+    [en],
+  );
 
   useEffect(() => {
     if (!focusStageId) return;
@@ -66,8 +74,8 @@ export default function LearnTab({
 
   return (
     <main className={view === 'sections' ? 'screen screen--tracks' : 'screen learn-screen'}>
-      <h1 className="visually-hidden">Учебник</h1>
-      <div className="learn__switch" role="tablist" aria-label="Вид учебника">
+      <h1 className="visually-hidden">{tr('Учебник', 'Handbook')}</h1>
+      <div className="learn__switch" role="tablist" aria-label={tr('Вид учебника', 'Handbook view')}>
         <button
           type="button"
           role="tab"
@@ -81,7 +89,7 @@ export default function LearnTab({
             <circle cx="6.5" cy="18" r="2.5" />
             <path d="M9 6h3.5a2.5 2.5 0 0 1 2.5 2.5V12M15 12v3.5A2.5 2.5 0 0 1 12.5 18H9" />
           </svg>
-          <span>Маршрут</span>
+          <span>{tr('Маршрут', 'Roadmap')}</span>
         </button>
         <button
           type="button"
@@ -96,7 +104,7 @@ export default function LearnTab({
             <rect x="3.5" y="13" width="7" height="7" rx="2" />
             <rect x="13.5" y="13" width="7" height="7" rx="2" />
           </svg>
-          <span>По разделам</span>
+          <span>{tr('По разделам', 'By Section')}</span>
         </button>
       </div>
 
@@ -104,22 +112,25 @@ export default function LearnTab({
         <RoadmapCanvas read={read} onLearnTrack={onLearnTrack} onLesson={onLesson} />
       ) : (
         <SectionPager
-          label="Разделы учебника"
+          label={tr('Разделы учебника', 'Handbook sections')}
           idPrefix="learn"
-          items={learnSections}
+          items={localizedSections}
           active={learnSection}
           onChange={onLearnSection}
           renderPage={(id) => {
-            const section = learnSections.find((s) => s.id === id)!;
+            const section = localizedSections.find((s) => s.id === id)!;
             const total = lessons.filter((l) => section.tracks.includes(l.track)).length;
             return (
               <>
                 <p className="hint section-hint">
-                  {section.tracks.length} {plural(section.tracks.length, 'тема', 'темы', 'тем')} · {total} {plural(total, 'урок', 'урока', 'уроков')}
+                  {tr(
+                    `${section.tracks.length} ${plural(section.tracks.length, 'тема', 'темы', 'тем')}, ${total} ${plural(total, 'урок', 'урока', 'уроков')}`,
+                    `${section.tracks.length} ${section.tracks.length === 1 ? 'topic' : 'topics'}, ${total} ${total === 1 ? 'lesson' : 'lessons'}`,
+                  )}
                 </p>
                 <div className="learn__topics">
                   {section.tracks.map((t) => {
-                    const track = trackById.get(t)!;
+                    const track = en?.tracks.get(t) ?? trackById.get(t)!;
                     const list = lessons.filter((l) => l.track === t);
                     const done = list.filter((l) => read.has(l.id)).length;
                     const pct = Math.round((done / list.length) * 100);
@@ -131,9 +142,12 @@ export default function LearnTab({
                         <span className="learn__body">
                           <span className="learn__title">{track.title}</span>
                           <span className="hint">
-                            {list.length} {plural(list.length, 'урок', 'урока', 'уроков')} · {done === list.length ? 'все прочитаны' : `прочитано ${done}`}
+                            {tr(
+                              `${list.length} ${plural(list.length, 'урок', 'урока', 'уроков')}, ${done === list.length ? 'все прочитаны' : `прочитано ${done}`}`,
+                              `${list.length} ${list.length === 1 ? 'lesson' : 'lessons'}, ${done === list.length ? 'all read' : `${done} read`}`,
+                            )}
                           </span>
-                          <span className="progress learn__progress" role="progressbar" aria-label="Прочитано уроков" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                          <span className="progress learn__progress" role="progressbar" aria-label={tr('Прочитано уроков', 'Lessons read')} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                             <span className="progress__fill" style={{ width: `${pct}%` }} />
                           </span>
                         </span>
@@ -145,7 +159,10 @@ export default function LearnTab({
                   })}
                 </div>
                 <p className="hint learn__note">
-                  Уроки — пересказ статей NN/g, Laws of UX, Apple, Google, W3C и справки Figma простыми словами. После каждого — три вопроса, чтобы закрепить.
+                  {tr(
+                    'Уроки основаны на материалах NN/g, Laws of UX, Apple, Google, W3C и справки Figma. После каждого есть 3 вопроса для закрепления.',
+                    'Lessons distill NN/g, Laws of UX, Apple HIG, Material 3, W3C, and Figma docs into crisp reads, each followed by 3 practice questions.',
+                  )}
                 </p>
               </>
             );
@@ -166,47 +183,59 @@ function RoadmapCanvas({
   onLearnTrack: (track: TrackId) => void;
   onLesson: (id: string, back?: 'home') => void;
 }) {
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
   const lessonsByTrack = useMemo(() => {
     const map = new Map<TrackId, typeof lessons>();
     for (const l of lessons) {
       const list = map.get(l.track) ?? [];
-      list.push(l);
+      list.push(en?.lessons.get(l.id) ?? l);
       map.set(l.track, list);
     }
     return map;
-  }, []);
+  }, [en]);
 
   const next = useMemo(() => nextRoadmapLesson(lessons, read), [read]);
+  const nextLesson = next ? (en?.lessons.get(next.lesson.id) ?? next.lesson) : null;
+  const nextTrack = next ? (en?.tracks.get(next.track) ?? trackById.get(next.track)!) : null;
   const totalRead = lessons.filter((l) => read.has(l.id)).length;
   const totalPct = Math.round((totalRead / lessons.length) * 100);
 
   return (
     <div className="roadmap">
-      {next ? (
-        <button className="card roadmap__next" onClick={() => onLesson(next.lesson.id, 'home')}>
+      {next && nextLesson && nextTrack ? (
+        <button className="card roadmap__next" onClick={() => onLesson(nextLesson.id, 'home')}>
           <div className="roadmap__next-top">
             <span className="roadmap__next-tag">
-              Этап {next.stage.code} · Следующий урок
+              {tr(`Этап ${next.stage.code}, следующий урок`, `Stage ${next.stage.code}, next lesson`)}
             </span>
             <span className="hint nowrap">{totalRead} / {lessons.length}</span>
           </div>
-          <div className="roadmap__next-title">{next.lesson.title}</div>
+          <div className="roadmap__next-title">{nextLesson.title}</div>
           <div className="roadmap__next-meta hint">
-            {trackById.get(next.track)!.emoji} {trackById.get(next.track)!.title} · {readingMinutes(next.lesson)} мин
+            {nextTrack.emoji} {nextTrack.title}, {readingMinutes(nextLesson)} {tr('мин', 'min')}
           </div>
-          <span className="progress roadmap__next-bar" role="progressbar" aria-label="Прогресс по маршруту" aria-valuenow={totalPct} aria-valuemin={0} aria-valuemax={100}>
+          <span className="progress roadmap__next-bar" role="progressbar" aria-label={tr('Прогресс по маршруту', 'Roadmap progress')} aria-valuenow={totalPct} aria-valuemin={0} aria-valuemax={100}>
             <span className="progress__fill" style={{ width: `${totalPct}%` }} />
           </span>
         </button>
       ) : (
         <div className="card roadmap__done-banner">
-          <b>🎉 Весь маршрут пройден!</b>
-          <span className="hint">Все {lessons.length} уроков прочитаны — можно возвращаться к любой теме как к справочнику.</span>
+          <b>🎉 {tr('Весь маршрут пройден!', 'Full roadmap completed!')}</b>
+          <span className="hint">
+            {tr(
+              `Все ${lessons.length} уроков прочитаны, можно возвращаться к любой теме как к справочнику.`,
+              `All ${lessons.length} lessons read. Come back to any topic anytime as a reference.`,
+            )}
+          </span>
         </div>
       )}
 
       <div className="roadmap__canvas">
         {ROADMAP_STAGES.map((stage, sIdx) => {
+          const enStage = en?.stages.get(stage.id);
+          const stageTitle = enStage?.title ?? stage.title;
+          const stageSubtitle = enStage?.subtitle ?? stage.subtitle;
           const stageLessons = stage.tracks.flatMap((t) => lessonsByTrack.get(t) ?? []);
           const stageDone = stageLessons.filter((l) => read.has(l.id)).length;
           const stageComplete = stageLessons.length > 0 && stageDone === stageLessons.length;
@@ -218,18 +247,18 @@ function RoadmapCanvas({
                 <div className="roadmap__frame-bar">
                   <span id={`stage-${stage.id}`} className="roadmap__frame-name">
                     <span className="roadmap__hash" aria-hidden>#</span>
-                    {stage.code} · {stage.title}
+                    {stage.code} {stageTitle}
                   </span>
                   <span className={`roadmap__frame-stat ${stageComplete ? 'is-done' : ''}`}>
-                    {stageComplete ? '✓ Готово' : `${stageDone}/${stageLessons.length}`}
+                    {stageComplete ? tr('✓ Готово', '✓ Done') : `${stageDone}/${stageLessons.length}`}
                   </span>
                 </div>
 
                 <div className="roadmap__frame">
-                  <p className="hint roadmap__frame-sub">{stage.subtitle}</p>
+                  <p className="hint roadmap__frame-sub">{stageSubtitle}</p>
                   <ol className="roadmap__nodes">
                     {stage.tracks.map((t, tIdx) => {
-                      const track = trackById.get(t)!;
+                      const track = en?.tracks.get(t) ?? trackById.get(t)!;
                       const list = lessonsByTrack.get(t) ?? [];
                       const done = list.filter((l) => read.has(l.id)).length;
                       const pct = list.length > 0 ? Math.round((done / list.length) * 100) : 0;
@@ -259,7 +288,10 @@ function RoadmapCanvas({
                             <span className="roadmap__node-body">
                               <span className="roadmap__node-title">{track.title}</span>
                               <span className="hint roadmap__node-meta">
-                                {list.length} {plural(list.length, 'урок', 'урока', 'уроков')} · ~{mins} мин
+                                {tr(
+                                  `${list.length} ${plural(list.length, 'урок', 'урока', 'уроков')}, ~${mins} мин`,
+                                  `${list.length} ${list.length === 1 ? 'lesson' : 'lessons'}, ~${mins} min`,
+                                )}
                               </span>
                               {done > 0 && !isDone && (
                                 <span className="progress roadmap__node-bar" aria-hidden>
@@ -270,7 +302,7 @@ function RoadmapCanvas({
                             <span className="chevron" aria-hidden>›</span>
                             {isCurrent && (
                               <span className="roadmap__dim-pill" aria-hidden>
-                                Текущий · {done}/{list.length}
+                                {tr('Текущий', 'Current')} {done}/{list.length}
                               </span>
                             )}
                           </button>
@@ -296,7 +328,10 @@ function RoadmapCanvas({
       </div>
 
       <p className="hint learn__note">
-        Маршрут составлен по программам Google UX Certificate, roadmap.sh и NN/g. Все темы открыты — можно идти по порядку или прыгать в нужную.
+        {tr(
+          'Маршрут составлен по программам Google UX Certificate, roadmap.sh и NN/g. Все темы открыты, можно идти по порядку или прыгать в нужную.',
+          'Curated from Google UX Certificate, roadmap.sh, and NN/g. Every topic is open, follow in order or jump straight in.',
+        )}
       </p>
     </div>
   );

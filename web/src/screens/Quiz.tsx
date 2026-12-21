@@ -4,6 +4,8 @@ import { correctOption, trackById, type Question, type TrackId } from '../../../
 import type { ReportAnswer, SessionRequest } from '../../../src/api-types';
 import { api } from '../api';
 import { BackButton, MainButton } from '../buttons';
+import { useEnContent } from '../enContent';
+import { useLanguage } from '../i18n';
 import { ChoiceAnswers, HotspotAnswer, ImageAnswers, MatchAnswer, MultiAnswers, OrderAnswers, SliderAnswer, SpotAnswer, type Answer } from '../quiz/answers';
 import { Feedback } from '../quiz/Feedback';
 import { ReportProblem } from '../quiz/ReportProblem';
@@ -30,7 +32,12 @@ interface Props {
 }
 
 export function Quiz({ session, questionIds, streakCounted, onExit, onFinish }: Props) {
-  const questions = useMemo(() => questionIds.map((id) => questionById.get(id)!).filter(Boolean), [questionIds]);
+  const { lang, tr } = useLanguage();
+  const en = useEnContent(lang);
+  const questions = useMemo(
+    () => questionIds.map((id) => (en?.questions.get(id) ?? questionById.get(id))!).filter(Boolean),
+    [questionIds, en],
+  );
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [checked, setChecked] = useState(false);
@@ -90,7 +97,12 @@ export function Quiz({ session, questionIds, streakCounted, onExit, onFinish }: 
   const exit = async () => {
     const started = results.length > 0 || answer !== null;
     if (started && !streakCounted) {
-      const ok = await confirmDialog('Выйти из теста? Ответы сохранятся, но для стрика нужно дойти до конца.');
+      const ok = await confirmDialog(
+        tr(
+          'Выйти из теста? Ответы сохранятся, но для стрика нужно дойти до конца.',
+          'Exit quiz? Your answers are saved, but finish to extend your streak.',
+        ),
+      );
       if (!ok) return;
     }
     onExit();
@@ -130,7 +142,7 @@ export function Quiz({ session, questionIds, streakCounted, onExit, onFinish }: 
         {!reporting && <BackButton onClick={exit} />}
 
         <div className="quiz__top">
-          <ol className="segments" aria-label={`Вопрос ${index + 1} из ${questions.length}`}>
+          <ol className="segments" aria-label={tr(`Вопрос ${index + 1} из ${questions.length}`, `Question ${index + 1} of ${questions.length}`)}>
             {questions.map((item, i) => (
               <li
                 key={item.id}
@@ -143,7 +155,7 @@ export function Quiz({ session, questionIds, streakCounted, onExit, onFinish }: 
           </ol>
           <div className="quiz__meta">
             {/* Тема часто совпадает с ответом («Узнавание вместо припоминания»), поэтому до проверки показываем только трек */}
-            <span className="chip">{checked ? q.topic : trackById.get(q.track)!.title}</span>
+            <span className="chip">{checked ? q.topic : (en?.tracks.get(q.track) ?? trackById.get(q.track))!.title}</span>
             <span className="quiz__meta-end">
               <span className="hint">
                 {index + 1} / {questions.length}
@@ -151,7 +163,11 @@ export function Quiz({ session, questionIds, streakCounted, onExit, onFinish }: 
               <button
                 className={`quiz__report ${reported.has(q.id) ? 'is-sent' : ''}`}
                 onClick={openReport}
-                aria-label={reported.has(q.id) ? 'Сообщение о проблеме отправлено' : 'Сообщить о проблеме с вопросом'}
+                aria-label={
+                  reported.has(q.id)
+                    ? tr('Сообщение о проблеме отправлено', 'Issue reported')
+                    : tr('Сообщить о проблеме с вопросом', 'Report an issue with this question')
+                }
               >
                 <svg viewBox="0 0 24 24" aria-hidden>
                   <path d="M5 21V4" />
@@ -193,9 +209,9 @@ export function Quiz({ session, questionIds, streakCounted, onExit, onFinish }: 
         {checked && <Feedback key={`feedback-${q.id}`} q={q} correct={isCorrect} />}
 
         {checked ? (
-          <MainButton text={isLast ? 'Завершить' : 'Дальше'} onClick={next} />
+          <MainButton text={isLast ? tr('Завершить', 'Finish') : tr('Дальше', 'Next')} onClick={next} />
         ) : (
-          <MainButton text="Проверить" onClick={check} disabled={!answer} />
+          <MainButton text={tr('Проверить', 'Check')} onClick={check} disabled={!answer} />
         )}
       </main>
     </>

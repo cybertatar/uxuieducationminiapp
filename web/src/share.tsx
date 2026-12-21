@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ShareRequest } from '../../src/api-types';
 import { api } from './api';
+import { useLanguage } from './i18n';
 import { renderShareCard, type ShareCardData } from './share-card';
 import { haptic, inTelegram, openTelegramLink, tg } from './tg';
 
@@ -52,7 +53,8 @@ interface ShareButtonProps {
 }
 
 /** Кнопка «Поделиться»: пока готовим сообщение, повторные нажатия игнорируются */
-export function ShareButton({ request, card, label = 'Поделиться', className = '' }: ShareButtonProps) {
+export function ShareButton({ request, card, label, className = '' }: ShareButtonProps) {
+  const { tr } = useLanguage();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const onClick = async () => {
@@ -72,7 +74,7 @@ export function ShareButton({ request, card, label = 'Поделиться', cla
   return (
     <button className={`share-button ${className}`} onClick={onClick} disabled={busy} aria-busy={busy}>
       <ShareIcon />
-      <span>{failed ? 'Не получилось — ещё раз' : label}</span>
+      <span>{failed ? tr('Не получилось, ещё раз', 'Failed, try again') : (label ?? tr('Поделиться', 'Share'))}</span>
     </button>
   );
 }
