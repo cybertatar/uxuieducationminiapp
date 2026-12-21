@@ -137,6 +137,12 @@ export function Settings({ profile, onBack, onChange, onSupport }: Props) {
             ›
           </span>
         </button>
+        <button className="cell cell--action" onClick={() => openLink('https://github.com/cybertatar/ux-trainer-android')}>
+          <span>{tr('Нативное приложение для Android', 'Native Android App')}</span>
+          <span className="chevron" aria-hidden>
+            ›
+          </span>
+        </button>
         {onSupport && (
           <button className="cell cell--action" onClick={onSupport}>
             <span>{profile.supporter ? tr('Спасибо за поддержку ⭐', 'Thanks for supporting ⭐') : tr('Поддержать проект ⭐', 'Support project ⭐')}</span>
