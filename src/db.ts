@@ -411,3 +411,188 @@ export async function moveSuggestion(db: D1Database, id: number, from: Suggestio
   const res = await db.prepare('UPDATE suggestions SET status = ?, resolved_at = ? WHERE id = ? AND status = ?').bind(to, now, id, from).run();
   return res.meta.changes > 0;
 }
+
+// MARK: - iOS Client Sync
+
+async function sha256Hex(input: string): Promise<string> {
+  const data = new TextEncoder().encode(input);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function randomHex(bytes: number): string {
+  const buf = new Uint8Array(bytes);
+  crypto.getRandomValues(buf);
+  return [...buf].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Создаёт одноразовый 6-значный код для привязки iOS-клиента (действует 10 минут). */
+export async function createIosLinkCode(db: D1Database, userId: number, now: number): Promise<string> {
+  await db.prepare('DELETE FROM ios_link_codes WHERE expires_at <= ? OR user_id = ?').bind(now, userId).run();
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  const code = String(100_000 + (buf[0] % 900_000));
+  const expiresAt = now + 10 * 60_000;
+  await db.prepare('INSERT OR REPLACE INTO ios_link_codes (code, user_id, expires_at) VALUES (?, ?, ?)').bind(code, userId, expiresAt).run();
+  return code;
+}
+
+/** Обменивает 6-значный код на долгоживущий Bearer-токен для iOS. Код удаляется сразу после использования. */
+export async function consumeIosLinkCode(
+  db: D1Database,
+  code: string,
+  now: number,
+): Promise<{ token: string; user: UserRow } | null> {
+  const clean = code.replace(/\D/g, '');
+  if (clean.length !== 6) return null;
+  const row = await db
+    .prepare('SELECT user_id, expires_at FROM ios_link_codes WHERE code = ?')
+    .bind(clean)
+    .first<{ user_id: number; expires_at: number }>();
+  if (!row || row.expires_at <= now) return null;
+
+  await db.prepare('DELETE FROM ios_link_codes WHERE code = ?').bind(clean).run();
+  const user = await db.prepare('SELECT * FROM users WHERE id = ?').bind(row.user_id).first<UserRow>();
+  if (!user) return null;
+
+  const token = randomHex(32);
+  const tokenHash = await sha256Hex(token);
+  await db
+    .prepare('INSERT INTO ios_tokens (token_hash, user_id, created_at, last_used_at) VALUES (?, ?, ?, ?)')
+    .bind(tokenHash, user.id, now, now)
+    .run();
+
+  return { token, user };
+}
+
+/** Находит пользователя по Bearer-токену iOS-клиента. */
+export async function findUserByIosToken(db: D1Database, token: string, now: number): Promise<UserRow | null> {
+  if (!token || token.length < 32) return null;
+  const tokenHash = await sha256Hex(token);
+  const row = await db
+    .prepare('SELECT user_id FROM ios_tokens WHERE token_hash = ?')
+    .bind(tokenHash)
+    .first<{ user_id: number }>();
+  if (!row) return null;
+  await db.prepare('UPDATE ios_tokens SET last_used_at = ? WHERE token_hash = ?').bind(now, tokenHash).run();
+  return db.prepare('SELECT * FROM users WHERE id = ?').bind(row.user_id).first<UserRow>();
+}
+
+export async function revokeIosToken(db: D1Database, token: string): Promise<void> {
+  if (!token) return;
+  const tokenHash = await sha256Hex(token);
+  await db.prepare('DELETE FROM ios_tokens WHERE token_hash = ?').bind(tokenHash).run();
+}
+
+export interface IosSyncAnswerPayload {
+  attempts: number;
+  correctTotal: number;
+  lastCorrect: boolean;
+  box: number;
+  dueDate: string | null;
+}
+
+export interface IosSyncDayPayload {
+  date: string;
+  answers: number;
+  correct: number;
+  active: boolean;
+  frozen: boolean;
+}
+
+/** Мержит локальный прогресс iOS-клиента в D1 без потери данных мини-аппа. */
+export async function mergeIosProgress(
+  db: D1Database,
+  user: UserRow,
+  payload: {
+    answers: Record<string, IosSyncAnswerPayload>;
+    readLessons: string[];
+    dailyHistory: Record<string, IosSyncDayPayload>;
+    streakCurrent?: number;
+    streakBest?: number;
+    lastActiveDate?: string | null;
+  },
+  now: number,
+): Promise<UserRow> {
+  const existingAnswers = await getAnswers(db, user.id);
+  const stmts: D1PreparedStatement[] = [];
+
+  for (const [qid, incoming] of Object.entries(payload.answers ?? {})) {
+    const prev = existingAnswers.get(qid);
+    const attempts = Math.max(prev?.attempts ?? 0, incoming.attempts);
+    const correctTotal = Math.max(prev?.correctTotal ?? 0, incoming.correctTotal);
+    const useIncoming = !prev || incoming.attempts > prev.attempts;
+    const lastCorrect = useIncoming ? (incoming.lastCorrect ? 1 : 0) : (prev.lastCorrect ? 1 : 0);
+    const box = useIncoming ? incoming.box : prev.box;
+    const dueDate = useIncoming ? incoming.dueDate : prev.dueDate;
+
+    stmts.push(
+      db
+        .prepare(
+          `INSERT INTO answers (user_id, question_id, attempts, correct_total, last_correct, box, due_date, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(user_id, question_id) DO UPDATE SET
+             attempts = excluded.attempts,
+             correct_total = excluded.correct_total,
+             last_correct = excluded.last_correct,
+             box = excluded.box,
+             due_date = excluded.due_date,
+             updated_at = excluded.updated_at`,
+        )
+        .bind(user.id, qid, attempts, correctTotal, lastCorrect, box, dueDate, now),
+    );
+  }
+
+  for (const lessonId of payload.readLessons ?? []) {
+    stmts.push(
+      db
+        .prepare('INSERT OR IGNORE INTO lesson_reads (user_id, lesson_id, read_at) VALUES (?, ?, ?)')
+        .bind(user.id, lessonId, now),
+    );
+  }
+
+  for (const day of Object.values(payload.dailyHistory ?? {})) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day.date)) continue;
+    if (day.active) {
+      stmts.push(db.prepare('INSERT OR IGNORE INTO activity (user_id, date) VALUES (?, ?)').bind(user.id, day.date));
+    }
+    if (day.answers > 0) {
+      stmts.push(
+        db
+          .prepare(
+            `INSERT INTO daily_stats (user_id, date, answers, correct) VALUES (?, ?, ?, ?)
+             ON CONFLICT(user_id, date) DO UPDATE SET
+               answers = MAX(answers, excluded.answers),
+               correct = MAX(correct, excluded.correct)`,
+          )
+          .bind(user.id, day.date, day.answers, day.correct),
+      );
+    }
+  }
+
+  // Merge streak optimistically (keep highest active streak & most recent date)
+  const mergedBest = Math.max(user.streak_best, payload.streakBest ?? 0, payload.streakCurrent ?? 0);
+  const incomingDate = payload.lastActiveDate ?? null;
+  const useIncomingStreak =
+    incomingDate && (!user.last_active_date || incomingDate > user.last_active_date);
+  const mergedCurrent = useIncomingStreak
+    ? Math.max(user.streak_current, payload.streakCurrent ?? 0)
+    : user.last_active_date === incomingDate
+      ? Math.max(user.streak_current, payload.streakCurrent ?? 0)
+      : user.streak_current;
+  const mergedLastDate = useIncomingStreak ? incomingDate : user.last_active_date;
+
+  stmts.push(
+    db
+      .prepare('UPDATE users SET streak_current = ?, streak_best = ?, last_active_date = ? WHERE id = ?')
+      .bind(mergedCurrent, mergedBest, mergedLastDate, user.id),
+  );
+
+  // Execute in chunks of 50 statements for D1 batch limits
+  for (let i = 0; i < stmts.length; i += 50) {
+    await db.batch(stmts.slice(i, i + 50));
+  }
+
+  const refreshed = await db.prepare('SELECT * FROM users WHERE id = ?').bind(user.id).first<UserRow>();
+  return refreshed ?? user;
+}

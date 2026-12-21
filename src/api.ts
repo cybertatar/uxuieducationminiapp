@@ -10,7 +10,9 @@ import {
   activityDates,
   addReport,
   addSuggestion,
+  consumeIosLinkCode,
   donatedTotal,
+  findUserByIosToken,
   frozenDates,
   getAnswers,
   history,
@@ -18,7 +20,9 @@ import {
   lessonsRead,
   getConfig,
   markLessonRead,
+  mergeIosProgress,
   parseSource,
+  revokeIosToken,
   updateUser,
   reportsSince,
   saveShareImage,
@@ -42,21 +46,69 @@ type Ctx = { Bindings: Env; Variables: { user: UserRow } };
 
 export const api = new Hono<Ctx>().basePath('/api');
 
+/** Публичный редирект из кнопки бота в iOS-приложение (Telegram не разрешает кастомные схемы в URL-кнопках). */
+api.get('/ios/open', (c) => {
+  const code = (c.req.query('code') ?? '').replace(/\D/g, '').slice(0, 6);
+  const deepLink = `uxtrainer://link?code=${code}`;
+  return c.html(`<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>UX-тренажёр iOS</title>
+  <meta http-equiv="refresh" content="0;url=${deepLink}">
+  <style>
+    body{font-family:-apple-system,sans-serif;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center}
+    .card{max-width:340px;background:#1c1c1e;border-radius:20px;padding:24px}
+    .code{font-size:32px;font-weight:700;letter-spacing:4px;margin:16px 0;color:#5c9cff}
+    a{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:600}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Открываем UX-тренажёр…</h2>
+    <div class="code">${code}</div>
+    <p><a href="${deepLink}">Открыть приложение</a></p>
+  </div>
+  <script>location.href=${JSON.stringify(deepLink)};</script>
+</body>
+</html>`);
+});
+
+/** Обмен 6-значного кода из бота на Bearer-токен iOS-клиента. */
+api.post('/ios/exchange', async (c) => {
+  const body = await c.req.json<{ code?: string }>().catch(() => ({} as { code?: string }));
+  const result = await consumeIosLinkCode(c.env.DB, body.code ?? '', Date.now());
+  if (!result) return c.json({ error: 'invalid_or_expired_code' }, 400);
+  return c.json({
+    token: result.token,
+    firstName: result.user.first_name ?? null,
+    username: result.user.username ?? null,
+  });
+});
+
 api.use('*', async (c, next) => {
   const auth = c.req.header('Authorization') ?? '';
-  const initData = auth.startsWith('tma ') ? auth.slice(4) : '';
-  let tgUser: TelegramUser | null = null;
-  if (initData === 'dev' && c.env.DEV_AUTH === '1') {
-    tgUser = { id: 1, first_name: 'Дизайнер' };
-  } else if (initData) {
-    tgUser = await validateInitData(initData, c.env.BOT_TOKEN);
-  }
-  if (!tgUser) return c.json({ error: 'unauthorized' }, 401);
-
   const now = Date.now();
-  // start_param из ссылки t.me/<бот>?startapp=<метка> входит в подписанный initData
-  const source = parseSource(new URLSearchParams(initData).get('start_param'));
-  const user = await upsertUser(c.env.DB, tgUser, now, source);
+  let user: UserRow | null = null;
+
+  if (auth.startsWith('Bearer ')) {
+    user = await findUserByIosToken(c.env.DB, auth.slice(7).trim(), now);
+    if (!user) return c.json({ error: 'unauthorized' }, 401);
+  } else {
+    const initData = auth.startsWith('tma ') ? auth.slice(4) : '';
+    let tgUser: TelegramUser | null = null;
+    if (initData === 'dev' && c.env.DEV_AUTH === '1') {
+      tgUser = { id: 1, first_name: 'Дизайнер' };
+    } else if (initData) {
+      tgUser = await validateInitData(initData, c.env.BOT_TOKEN);
+    }
+    if (!tgUser) return c.json({ error: 'unauthorized' }, 401);
+
+    // start_param из ссылки t.me/<бот>?startapp=<метка> входит в подписанный initData
+    const source = parseSource(new URLSearchParams(initData).get('start_param'));
+    user = await upsertUser(c.env.DB, tgUser, now, source);
+  }
 
   // Часовой пояс берём с устройства: так стрик и напоминания совпадают с реальными сутками пользователя.
   const tz = c.req.header('X-Timezone');
@@ -66,6 +118,86 @@ api.use('*', async (c, next) => {
 
   c.set('user', user);
   await next();
+});
+
+/** Двусторонняя синхронизация прогресса и стрика между iOS-клиентом и Telegram Mini App. */
+api.post('/ios/sync', async (c) => {
+  const user = c.get('user');
+  const now = Date.now();
+  const body = await c.req
+    .json<{
+      answers?: Record<string, { attempts: number; correctTotal: number; lastCorrect: boolean; box: number; dueDate: string | null }>;
+      readLessons?: string[];
+      dailyHistory?: Record<string, { date: string; answers: number; correct: number; active: boolean; frozen: boolean }>;
+      streakCurrent?: number;
+      streakBest?: number;
+      lastActiveDate?: string | null;
+    }>()
+    .catch(() => ({} as Record<string, never>));
+
+  const updated = await mergeIosProgress(
+    c.env.DB,
+    user,
+    {
+      answers: body.answers ?? {},
+      readLessons: body.readLessons ?? [],
+      dailyHistory: body.dailyHistory ?? {},
+      streakCurrent: body.streakCurrent,
+      streakBest: body.streakBest,
+      lastActiveDate: body.lastActiveDate,
+    },
+    now,
+  );
+
+  const [answersMap, readList, histDays] = await Promise.all([
+    getAnswers(c.env.DB, updated.id),
+    lessonsRead(c.env.DB, updated.id),
+    history(c.env.DB, updated.id, '2020-01-01'),
+  ]);
+
+  const answers: Record<string, { attempts: number; correctTotal: number; lastCorrect: boolean; box: number; dueDate: string | null }> = {};
+  for (const [qid, a] of answersMap.entries()) {
+    answers[qid] = {
+      attempts: a.attempts,
+      correctTotal: a.correctTotal,
+      lastCorrect: a.lastCorrect,
+      box: a.box,
+      dueDate: a.dueDate,
+    };
+  }
+
+  const dailyHistory: Record<string, { date: string; answers: number; correct: number; active: boolean; frozen: boolean }> = {};
+  for (const d of histDays) {
+    dailyHistory[d.date] = {
+      date: d.date,
+      answers: d.answers,
+      correct: d.correct,
+      active: d.active,
+      frozen: d.frozen === true,
+    };
+  }
+
+  return c.json({
+    firstName: updated.first_name ?? null,
+    username: updated.username ?? null,
+    streak: {
+      current: updated.streak_current,
+      best: updated.streak_best,
+      lastActiveDate: updated.last_active_date,
+      freezesAvailable: updated.streak_freezes ?? 0,
+    },
+    answers,
+    readLessons: readList,
+    dailyHistory,
+  });
+});
+
+api.post('/ios/logout', async (c) => {
+  const auth = c.req.header('Authorization') ?? '';
+  if (auth.startsWith('Bearer ')) {
+    await revokeIosToken(c.env.DB, auth.slice(7).trim());
+  }
+  return c.json({ ok: true });
 });
 
 api.get('/me', async (c) => {

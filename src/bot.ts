@@ -3,6 +3,7 @@ import { isTextOnly, questionById, questions, questionsByTrack, sections, trackB
 import { DONATE_AMOUNTS, DONATE_LINKS } from './api-types';
 import {
   addDonation,
+  createIosLinkCode,
   deleteShareImagesBefore,
   findMessageableUser,
   getAnswer,
@@ -364,7 +365,26 @@ export function getBot(env: Env): Bot {
     return user;
   }
 
+  async function replyWithIosLinkCode(ctx: Context) {
+    const user = await loadUser(ctx);
+    const code = await createIosLinkCode(db, user.id, Date.now());
+    const openUrl = `${env.WEBAPP_URL}/api/ios/open?code=${code}`;
+    await ctx.reply(
+      `Код для привязки iOS-приложения:\n\n<code>${code}</code>\n\nНажми кнопку ниже или введи код в Настройках UX-тренажёра (действует 10 минут).`,
+      {
+        parse_mode: 'HTML',
+        reply_markup: new InlineKeyboard().url('Открыть в UX-тренажёре', openUrl),
+      },
+    );
+  }
+
+  bot.command('ios', replyWithIosLinkCode);
+
   bot.command('start', async (ctx) => {
+    if (ctx.match?.trim().toLowerCase() === 'ios_link') {
+      await replyWithIosLinkCode(ctx);
+      return;
+    }
     // t.me/<бот>?start=vc приходит как «/start vc»: метка запоминается как источник нового пользователя
     const user = await loadUser(ctx, parseSource(ctx.match));
     const text = welcomeText(escape(user.first_name ?? 'дизайнер'));
